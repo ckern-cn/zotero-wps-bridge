@@ -258,14 +258,101 @@
         return { status: xhr.status, text: xhr.responseText, json: json };
     }
 
-    function getURLBase() {
+    let cachedPort = 0;
+
+    function probePort(port) {
+        try {
+            const response = postJSON('http://127.0.0.1:' + port + '/wps/ping', {}, {
+                sync: true
+            });
+            return response.status === 200
+                && response.json
+                && response.json.ok === true;
+        }
+        catch (e) {
+            return false;
+        }
+    }
+
+    function ensureBridgePort(force) {
         const cfg = (typeof window !== 'undefined' && window.ZOTERO_WPS_CONFIG) || {};
-        const port = Number(cfg.port) || 23119;
+        const configured = Number(cfg.port) || 23119;
+        if (!force && cachedPort && probePort(cachedPort)) {
+            return cachedPort;
+        }
+        if (probePort(configured)) {
+            cachedPort = configured;
+            return configured;
+        }
+        // Zotero can move off 23119 when the port is already in use. Probe
+        // the same range used by Zotero's HTTP server before giving up.
+        for (let port = 23119; port <= 23131; port++) {
+            if (port === configured) {
+                continue;
+            }
+            if (probePort(port)) {
+                cachedPort = port;
+                return port;
+            }
+        }
+        cachedPort = configured;
+        return configured;
+    }
+
+    function getURLBase() {
+        const port = ensureBridgePort();
         return 'http://127.0.0.1:' + port;
     }
 
     function getConfig() {
         return (typeof window !== 'undefined' && window.ZOTERO_WPS_CONFIG) || {};
+    }
+
+    function startHeartbeat(docId) {
+        try {
+            const config = getConfig();
+            const url = getURLBase() + '/wps/heartbeat';
+            const source = [
+                'let timer;',
+                'self.onmessage = function (event) {',
+                '  const data = event.data || {};',
+                '  function beat() {',
+                '    try {',
+                '      fetch(data.url, {',
+                '        method: "POST",',
+                '        headers: { "Content-Type": "text/plain" },',
+                '        body: JSON.stringify({ token: data.token, docId: data.docId })',
+                '      }).catch(function () {});',
+                '    }',
+                '    catch (e) {}',
+                '  }',
+                '  beat();',
+                '  timer = setInterval(beat, 5000);',
+                '};'
+            ].join('\n');
+            const blob = new Blob([source], { type: 'application/javascript' });
+            const worker = new Worker(URL.createObjectURL(blob));
+            worker.postMessage({
+                url: url,
+                token: config.token || '',
+                docId: docId
+            });
+            return worker;
+        }
+        catch (e) {
+            debug('heartbeat unavailable', e);
+            return null;
+        }
+    }
+
+    function stopHeartbeat(worker) {
+        if (!worker) {
+            return;
+        }
+        try {
+            worker.terminate();
+        }
+        catch (e) {}
     }
 
     function debug() {
@@ -301,7 +388,10 @@
         sleep,
         postJSON,
         getURLBase,
+        ensureBridgePort,
         getConfig,
+        startHeartbeat,
+        stopHeartbeat,
         debug
     };
 })();

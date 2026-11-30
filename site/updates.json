@@ -3,9 +3,9 @@
     "zotero-wps@wps-zotero": {
       "updates": [
         {
-          "version": "0.2.11",
-          "update_link": "https://zw.ckern.cn/downloads/zotero-wps-bridge-0.2.11.xpi",
-          "update_hash": "sha256:bea5e43f38bea7bd49f3cb0be38eb9c961faefa5971c6821fd5aac50c6e28227",
+          "version": "0.2.12",
+          "update_link": "https://zw.ckern.cn/downloads/zotero-wps-bridge-0.2.12.xpi",
+          "update_hash": "sha256:664a7edc98ddf9afd87f26870a1ed83cb5e8f043d34e0afab2e72216a272e77b",
           "applications": {
             "zotero": {
               "strict_min_version": "7.0",

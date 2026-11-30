@@ -58,14 +58,14 @@ test('ribbon localization replaces labels and supertips only for mapped IDs', ()
     plugin.i18n = I;
     plugin.translator = I.createTranslator('zh-CN', 'zh-CN');
     const xml = [
-        '<tab id="zoteroTab" label="Zotero">',
+        '<tab id="zoteroTab" label="Zotero WPS">',
         '<button id="btnAddEditCitation" label="Add/Edit Citation"',
         ' supertip="Insert a citation."/>',
         '<button id="unknownButton" label="Keep me" supertip="Keep tip"/>',
         '</tab>'
     ].join('');
     const localized = plugin.localizeRibbonXml(xml, 'current');
-    assert.match(localized, /id="zoteroTab" label="Zotero"/);
+    assert.match(localized, /id="zoteroTab" label="Zotero WPS"/);
     assert.match(localized, /id="btnAddEditCitation" label="插入\/编辑引文"/);
     assert.match(localized, /supertip="在光标处插入引文，或编辑光标所在位置的引文。"/);
     assert.match(localized, /id="unknownButton" label="Keep me"/);

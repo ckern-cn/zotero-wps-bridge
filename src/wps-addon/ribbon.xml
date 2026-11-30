@@ -1,7 +1,7 @@
 <customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
     <ribbon startFromScratch="false">
         <tabs>
-            <tab id="zoteroTab" label="Zotero" keytip="Z">
+            <tab id="zoteroTab" label="Zotero WPS" keytip="Z">
                 <group id="zoteroCitations" label="Citations">
                     <button id="btnAddEditCitation" label="Add/Edit Citation"
                             supertip="Insert a citation at the cursor, or edit the citation at the cursor."

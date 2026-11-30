@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.12
+
+- WPS 功能区选项卡改名为「Zotero WPS」，避免与 WPS 从 Word 模板加载出的「Zotero」选项卡混淆。
+- 引文事务增加 5 秒心跳和 30 秒僵尸事务回收；WPS 崩溃后不再长时间锁住后续引文操作。
+- 连续提示对话框改为排队显示，避免 WPS 关闭尚未消失的旧对话框时连带关掉新对话框。
+- WPS 加载项安装器改为幂等：内容未变化时不重写文件，减少 WPS「已被修改，是否继续加载」提示。
+- 新增 WPS 安装检测：检测到 WPS 但 `jsaddons` 目录尚未创建时，自动创建并安装加载项。
+- 加载项会自动扫描 Zotero 的 23119–23131 端口，Zotero 换端口后无需重装。
+- `/wps/status` 返回更完整的诊断信息；设置页新增「复制诊断信息」。
+- 设置页新增「检查更新」，支持官网、Gitee 和 GitHub 三个更新清单来源。
+- 前台激活：包装 Zotero 集成对话框的 `activate()`，Windows 下使用 ctypes 强制置前，Linux 下使用窗口聚焦作为回退。
+- 新增心跳、端口扫描、对话框队列、幂等安装、诊断和前台激活的回归测试。
+- 致谢 [GenePad/wps-citation](https://github.com/GenePad/wps-citation) 在 WPS 运行时可靠性、安装幂等、诊断和前台激活方面的公开工程实践；第三方许可见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+
 ## 0.2.11
 
 - 官网新增“交流与反馈”区：QQ 群 `1091139987`、邮箱 `ckern@qq.com`、Gitee Issues，并提供群号复制按钮；下载区和页脚同步增加入口。

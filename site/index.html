@@ -27,9 +27,9 @@
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-128.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=0.2.11-a687961c-f4b6a142-7f418a57">
-<script src="config.js?v=0.2.11-a687961c-f4b6a142-7f418a57"></script>
-<script src="app.js?v=0.2.11-a687961c-f4b6a142-7f418a57" defer></script>
+<link rel="stylesheet" href="styles.css?v=0.2.12-a687961c-f4b6a142-7f418a57">
+<script src="config.js?v=0.2.12-a687961c-f4b6a142-7f418a57"></script>
+<script src="app.js?v=0.2.12-a687961c-f4b6a142-7f418a57" defer></script>
 <script>
     document.documentElement.classList.add('js');
     // Safety net: never leave content hidden if the observer or app.js fails.
@@ -269,7 +269,7 @@
         </article>
       </div>
       <div class="install-note" data-reveal>
-        <strong>第一次使用：</strong>如果 WPS 里还没有 Zotero 选项卡，先启动一次 WPS（可以马上关闭），让 WPS 创建 <code>jsaddons</code> 目录，再回到 Zotero 设置点击“安装 / 修复 WPS 加载项”。
+        <strong>第一次使用：</strong>如果 WPS 里还没有 Zotero WPS 选项卡，先启动一次 WPS（可以马上关闭），让 WPS 创建 <code>jsaddons</code> 目录，再回到 Zotero 设置点击“安装 / 修复 WPS 加载项”。
       </div>
     </div>
   </section>
@@ -332,7 +332,7 @@
       </div>
       <div class="faq" data-reveal>
         <details>
-          <summary>WPS 中没有 Zotero 选项卡怎么办？</summary>
+          <summary>WPS 中没有 Zotero WPS 选项卡怎么办？</summary>
           <div class="faq-body">
             <p>先启动一次 WPS（可以马上关闭），让 WPS 创建 <code>jsaddons</code> 目录；然后在 Zotero 设置 → WPS 中点击“刷新状态”，再点击“安装 / 修复 WPS 加载项”。完成后必须完全退出 WPS（包括托盘和后台进程）再重新打开。</p>
           </div>
@@ -383,12 +383,15 @@
         <div class="open-source-copy" data-reveal>
           <p class="eyebrow eyebrow-dark">开源与隐私</p>
           <h2>代码可审计，数据留在本地</h2>
-          <p>项目以 AGPL-3.0-or-later 发布，构建脚本、测试和 WPS 加载项源码都在仓库中。插件本体没有账号系统、没有遥测，也没有隐藏的云端上传。</p>
+          <p>项目以 AGPL-3.0-or-later 发布，构建脚本、测试和 WPS 加载项源码都在仓库中。插件本体没有账号系统、没有遥测，也没有隐藏的云端上传。
+
+0.2.12 的 WPS 运行时可靠性改进参考了 [GenePad/wps-citation](https://github.com/GenePad/wps-citation) 的公开工程实践，感谢作者分享。</p>
           <div class="inline-links">
             <a class="text-link" data-link="repo" href="https://gitee.com/ckern/zotero-wps-bridge" target="_blank" rel="noopener">Gitee 主仓库 <span aria-hidden="true">→</span></a>
             <a class="text-link" data-link="github" href="https://github.com/ckern-cn/zotero-wps-bridge" target="_blank" rel="noopener">GitHub 镜像 <span aria-hidden="true">→</span></a>
             <a class="text-link" data-link="security" href="https://gitee.com/ckern/zotero-wps-bridge/blob/main/SECURITY.md" target="_blank" rel="noopener">安全说明 <span aria-hidden="true">→</span></a>
             <a class="text-link" data-link="license" href="https://gitee.com/ckern/zotero-wps-bridge/blob/main/LICENSE" target="_blank" rel="noopener">许可证 <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="https://github.com/GenePad/wps-citation" target="_blank" rel="noopener">致谢 GenePad/wps-citation <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <div class="security-cards" data-reveal data-reveal-delay="80">

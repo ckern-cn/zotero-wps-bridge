@@ -233,3 +233,14 @@ test('both landing pages expose the QQ group and email support channels', () => 
     }
     assert.match(read('app.js'), /navigator\.clipboard/);
 });
+
+test('site and documentation credit GenePad/wps-citation', () => {
+    for (const page of PAGES) {
+        const html = read(page.file);
+        assert.match(html, /https:\/\/github\.com\/GenePad\/wps-citation/);
+    }
+    assert.match(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'),
+        /GenePad\/wps-citation/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md'), 'utf8'),
+        /MIT License/);
+});

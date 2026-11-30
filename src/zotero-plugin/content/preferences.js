@@ -114,6 +114,31 @@
         }
     }
 
+    async function copyText(text) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                return true;
+            }
+        }
+        catch (e) {}
+        try {
+            const field = document.createElement('textarea');
+            field.value = text;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.documentElement.appendChild(field);
+            field.select();
+            const ok = document.execCommand('copy');
+            field.remove();
+            return !!ok;
+        }
+        catch (e) {
+            return false;
+        }
+    }
+
     function showWarning(text) {
         const node = el('zwps-warning');
         if (!node) {
@@ -141,6 +166,8 @@
         setText('zwps-uninstall-hint', T('zotero.prefs.uninstallHint'));
         setText('zwps-refresh', T('zotero.prefs.refresh'));
         setText('zwps-open-dir', T('zotero.prefs.openDir'));
+        setText('zwps-diagnostics', T('zotero.prefs.diagnostics'));
+        setText('zwps-check-updates', T('zotero.prefs.checkUpdates'));
         setText('zwps-force-reset', T('zotero.prefs.forceReset'));
         setText('zwps-autoinstall-text', T('zotero.prefs.autoInstall'));
         setText('zwps-keep-raised-text', T('zotero.prefs.keepDialogRaised'));
@@ -426,6 +453,69 @@
                 }
                 catch (e) {
                     Zotero.logError(e);
+                }
+            });
+        }
+
+        const diagnostics = el('zwps-diagnostics');
+        if (diagnostics) {
+            diagnostics.addEventListener('click', async function () {
+                const hint = el('zwps-diagnostics-hint');
+                try {
+                    const p = plugin();
+                    const status = p ? await p.getStatus() : { error: 'plugin not loaded' };
+                    const text = JSON.stringify(Object.assign({
+                        generatedAt: new Date().toISOString(),
+                        zoteroVersion: Zotero.version,
+                        platform: Zotero.isWin ? 'win' : (Zotero.isMac ? 'mac' : 'linux'),
+                        locale: Zotero.locale
+                    }, status), null, 2);
+                    const copied = await copyText(text);
+                    if (hint) {
+                        hint.textContent = T(copied
+                            ? 'zotero.prefs.diagnosticsCopied'
+                            : 'zotero.prefs.diagnosticsFailed');
+                        setTimeout(function () { hint.textContent = ''; }, 4000);
+                    }
+                }
+                catch (e) {
+                    Zotero.logError(e);
+                    if (hint) {
+                        hint.textContent = T('zotero.prefs.diagnosticsFailed');
+                    }
+                }
+            });
+        }
+
+        const checkUpdates = el('zwps-check-updates');
+        if (checkUpdates) {
+            checkUpdates.addEventListener('click', async function () {
+                const p = plugin();
+                if (!p || typeof p.checkForUpdates !== 'function') {
+                    Zotero.alert(null, 'Zotero WPS Bridge',
+                        T('zotero.prefs.updateCheckFailed'));
+                    return;
+                }
+                checkUpdates.disabled = true;
+                try {
+                    const info = await p.checkForUpdates();
+                    const message = info.newer
+                        ? T('zotero.prefs.updateAvailable', {
+                            version: info.latest,
+                            url: info.url
+                        })
+                        : T('zotero.prefs.updateUpToDate', {
+                            version: info.current
+                        });
+                    Zotero.alert(null, 'Zotero WPS Bridge', message);
+                }
+                catch (e) {
+                    Zotero.logError(e);
+                    Zotero.alert(null, 'Zotero WPS Bridge',
+                        T('zotero.prefs.updateCheckFailed'));
+                }
+                finally {
+                    checkUpdates.disabled = false;
                 }
             });
         }

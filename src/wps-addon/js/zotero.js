@@ -15,17 +15,33 @@
         this.failed = false;
     }
 
-    Client.prototype.request = function (path, payload) {
-        const response = U.postJSON(this.base + path, Object.assign({
+    Client.prototype._request = function (path, payload) {
+        return U.postJSON(this.base + path, Object.assign({
             token: this.token
         }, payload), {
             sync: true,
             token: this.token
         });
-        return response;
+    };
+
+    Client.prototype.request = function (path, payload) {
+        try {
+            return this._request(path, payload);
+        }
+        catch (e) {
+            if (e && e.isNetworkError) {
+                const port = U.ensureBridgePort(true);
+                if (port) {
+                    this.base = 'http://127.0.0.1:' + port;
+                    return this._request(path, payload);
+                }
+            }
+            throw e;
+        }
     };
 
     Client.prototype.ping = function () {
+        this.base = U.getURLBase();
         const response = U.postJSON(this.base + '/wps/ping', {}, { sync: true });
         return response;
     };

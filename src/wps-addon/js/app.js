@@ -6,10 +6,14 @@
     const P = window.ZoteroWPSProtocol;
     let busy = false;
     let ribbonUI = null;
+    let dialogQueue = [];
+    let dialogActive = false;
+    let activeDialogKey = null;
+    let activeDialogStorage = null;
 
     function version() {
         const cfg = U.getConfig();
-        return cfg.addonVersion || '0.2.11';
+        return cfg.addonVersion || '0.2.12';
     }
 
     function docId() {
@@ -33,7 +37,9 @@
 
         busy = true;
         const client = window.ZoteroWPSClient.create(docId());
+        let heartbeat = null;
         try {
+            heartbeat = U.startHeartbeat(client.docId);
             const ok = client.transact(command);
             if (!ok) {
                 U.alertUser(U.t('wps.alert.incomplete'));
@@ -56,6 +62,7 @@
             }
         }
         finally {
+            U.stopHeartbeat(heartbeat);
             busy = false;
             try {
                 if (doc) {
@@ -127,7 +134,57 @@
         return Math.min(max, Math.max(240, 168 + lines * 24 + extra));
     }
 
+
+
     function showMessageDialog(title, body, type, options) {
+        dialogQueue.push({ title, body, type, options });
+        pumpDialogQueue();
+        return true;
+    }
+
+    function pumpDialogQueue() {
+        if (dialogActive || !dialogQueue.length) {
+            return;
+        }
+        const item = dialogQueue.shift();
+        dialogActive = true;
+        activeDialogKey = null;
+        activeDialogStorage = null;
+        let shown = false;
+        try {
+            shown = showMessageDialogNow(item.title, item.body, item.type, item.options);
+        }
+        catch (e) {
+            U.debug('dialog failed', e);
+        }
+        if (!shown || !activeDialogKey || !activeDialogStorage) {
+            dialogActive = false;
+            setTimeout(pumpDialogQueue, 100);
+            return;
+        }
+        const key = activeDialogKey;
+        const storage = activeDialogStorage;
+        const started = Date.now();
+        const timer = setInterval(function () {
+            let closed = false;
+            try {
+                closed = !storage.getItem(key);
+            }
+            catch (e) {
+                closed = true;
+            }
+            if (closed || Date.now() - started > 5 * 60 * 1000) {
+                clearInterval(timer);
+                dialogActive = false;
+                activeDialogKey = null;
+                activeDialogStorage = null;
+                setTimeout(pumpDialogQueue, 500);
+            }
+        }, 250);
+    }
+
+    function showMessageDialogNow(title, body, type, options) {
+
         const heading = title || U.t('wps.dialog.noticeTitle');
         const data = {
             title: heading,
@@ -176,6 +233,8 @@
                     2
                 );
                 if (shown !== false) {
+                    activeDialogKey = key;
+                    activeDialogStorage = storage;
                     return true;
                 }
                 try { storage.removeItem(key); } catch (err) {}

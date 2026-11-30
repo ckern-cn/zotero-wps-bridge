@@ -68,7 +68,7 @@ Linux 完整安装说明（含 deb/rpm、Flatpak/Snap、Wayland、手动安装�
 3. 如果 WPS 正在运行，请**完全退出** WPS（包括托盘/后台进程），再重新打开 WPS 文字。
 4. 在 WPS 功能区应该出现 **Zotero** 选项卡。
 5. 界面语言可在同一页的 **界面语言** 中选择“自动 / English / 简体中文 / 繁體中文”。切换后会自动重写功能区，**重启 WPS 文字**即可生效。
-6. **菜单布局** 可在同一页选择“当前分组布局 / EndNote 风格 / Zotero 风格”，也可以直接在 WPS 的 Zotero 选项卡中点击 **切换布局**。切换后需要重启 WPS 文字。
+6. **菜单布局** 可在同一页选择“当前分组布局 / EndNote 风格 / Zotero 风格”，也可以直接在 WPS 的 Zotero WPS 选项卡中点击 **切换布局**。切换后需要重启 WPS 文字。
 
 > Zotero 每次启动时会自动检查并更新 WPS 加载项。若 WPS 在退出时重写了 `publish.xml`，重新打开 Zotero 或点击一次“安装 / 修复”即可恢复。
 
@@ -92,7 +92,7 @@ Linux 完整安装说明（含 deb/rpm、Flatpak/Snap、Wayland、手动安装�
 
 ## 常见问题
 
-### WPS 中没有 Zotero 选项卡
+### WPS 中没有 Zotero WPS 选项卡
 
 - 确认已经在 Zotero 设置中点击过“安装 / 修复 WPS 加载项”。
 - 确认 WPS 已完全退出并重新启动。
@@ -285,6 +285,9 @@ CODE_OF_CONDUCT.md          # 行为准则
 - [tankwyn/WPS-Zotero](https://github.com/tankwyn/WPS-Zotero)
 - [l0o0/Zotero-WPS](https://github.com/l0o0/Zotero-WPS)
 - [Zotero HTTP citing protocol](https://www.zotero.org/support/dev/client_coding/http_integration_protocol)
+- [GenePad/wps-citation](https://github.com/GenePad/wps-citation)：0.2.12 的 WPS 运行时可靠性、安装幂等、诊断和前台激活等工程思路参考（MIT）
+
+0.2.12 的心跳/僵尸事务回收、对话框队列、幂等安装、WPS 安装检测、诊断状态和前台激活等功能参考了 GenePad/wps-citation 的公开实现思路。感谢作者 Masterchiefm 和 GenePad 的分享。具体实现由本项目独立编写；第三方许可见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 本项目代码以 **AGPL-3.0-or-later** 发布，详见 [`LICENSE`](LICENSE)。
 

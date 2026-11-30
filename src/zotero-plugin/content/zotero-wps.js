@@ -14,7 +14,7 @@ var ZoteroWPSGlobal = this;
 
 var ZoteroWPS = {
     id: null,
-    version: '0.2.11',
+    version: '0.2.12',
     rootURI: null,
     token: null,
     addonFiles: null,
@@ -46,11 +46,17 @@ var ZoteroWPS = {
     _origGenerateResponse: null,
     _endpoints: [],
     _txTimer: null,
+    _txWatch: null,
+    _txActive: false,
+    _heartbeatSeen: false,
+    _lastBeat: 0,
     _pendingSendResponse: null,
     _origSendResponse: undefined,
     _sendResponsePatched: false,
     _origKeepRaised: undefined,
     _keepRaisedApplied: false,
+    _origActivate: null,
+    _foregroundApplied: false,
     _installTimer: null,
     _menuTimer: null,
     _prefPaneRetry: null,
@@ -74,6 +80,7 @@ var ZoteroWPS = {
             : null;
 
         this.loadAddonBundle();
+        this.applyForegroundActivation();
         this.patchServer();
         this.registerEndpoints();
         this.registerPrefPane().catch(function (e) {
@@ -109,7 +116,9 @@ var ZoteroWPS = {
 
     shutdown: function () {
         this.clearTxTimer();
+        this.clearTxState();
         this.restoreKeepDialogRaised();
+        this.restoreForegroundActivation();
         this.restoreSendResponse();
         try { Zotero.HTTPIntegrationClient.inProgress = false; } catch (e) {}
         if (this._installTimer) {
@@ -412,13 +421,30 @@ var ZoteroWPS = {
             supportedDataTypes: '*',
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
-                let port = null;
-                try { port = Zotero.Server.port; } catch (e) {}
-                sendResponse(200, { 'Content-Type': 'application/json' }, JSON.stringify({
-                    inProgress: !!Zotero.HTTPIntegrationClient.inProgress,
-                    port: port,
-                    version: ZoteroWPS.version
-                }));
+                ZoteroWPS.getStatus().then(function (status) {
+                    sendResponse(200, { 'Content-Type': 'application/json' },
+                        JSON.stringify(status));
+                }).catch(function (e) {
+                    sendResponse(500, 'text/plain', String(e && e.message || e));
+                });
+            }
+        };
+
+        Reg('/wps/heartbeat', function () {});
+        Zotero.Server.Endpoints['/wps/heartbeat'].prototype = {
+            supportedMethods: ['POST'],
+            supportedDataTypes: '*',
+            allowRequestsFromUnsafeWebContent: true,
+            init(data, sendResponse) {
+                data = ZoteroWPS.parseBody(data);
+                if (!ZoteroWPS.validToken(data && data.token)) {
+                    sendResponse(403, 'text/plain', 'Invalid token');
+                    return;
+                }
+                ZoteroWPS._lastBeat = Date.now();
+                ZoteroWPS._heartbeatSeen = true;
+                sendResponse(200, { 'Content-Type': 'application/json' },
+                    JSON.stringify({ ok: true }));
             }
         };
 
@@ -581,6 +607,272 @@ var ZoteroWPS = {
         return data;
     },
 
+    _foregroundApi: undefined,
+
+    pickForegroundTarget: function (win) {
+        if (win && !win.closed) {
+            return win;
+        }
+        try {
+            if (Zotero.Integration && Zotero.Integration.currentWindow
+                    && !Zotero.Integration.currentWindow.closed) {
+                return Zotero.Integration.currentWindow;
+            }
+        }
+        catch (e) {}
+        try {
+            const main = Zotero.getMainWindow && Zotero.getMainWindow();
+            if (main && !main.closed) {
+                return main;
+            }
+        }
+        catch (e) {}
+        return null;
+    },
+
+    normalizeHandle: function (value) {
+        try {
+            const text = String(value == null ? '' : value).trim();
+            if (!/^(?:0x)?[0-9a-f]+$/i.test(text)) {
+                return '';
+            }
+            const number = BigInt(text);
+            if (number <= 0n || number > 0x20000000000000n) {
+                return '';
+            }
+            return '0x' + number.toString(16);
+        }
+        catch (e) {
+            return '';
+        }
+    },
+
+    nativeHandleOf: function (win) {
+        const Ci = Components.interfaces;
+        const candidates = [];
+        try { candidates.push(win.getInterface(Ci.nsIBaseWindow)); } catch (e) {}
+        try {
+            candidates.push(win.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow));
+        }
+        catch (e) {}
+        try {
+            candidates.push(win.getInterface(Ci.nsIDocShell).treeOwner
+                .QueryInterface(Ci.nsIBaseWindow));
+        }
+        catch (e) {}
+        for (const candidate of candidates) {
+            try {
+                const handle = this.normalizeHandle(candidate.nativeHandle);
+                if (handle) {
+                    return handle;
+                }
+            }
+            catch (e) {}
+        }
+        return '';
+    },
+
+    getForegroundApi: function () {
+        if (!Zotero.isWin) {
+            return null;
+        }
+        if (this._foregroundApi !== undefined) {
+            return this._foregroundApi;
+        }
+        try {
+            const { ctypes } = ChromeUtils.importESModule(
+                'resource://gre/modules/ctypes.sys.mjs');
+            const user32 = ctypes.open('user32.dll');
+            const kernel32 = ctypes.open('kernel32.dll');
+            const ptr = ctypes.voidptr_t;
+            this._foregroundApi = {
+                ctypes,
+                getForeground: user32.declare('GetForegroundWindow',
+                    ctypes.default_abi, ptr),
+                getWindowThread: user32.declare('GetWindowThreadProcessId',
+                    ctypes.default_abi, ctypes.uint32_t, ptr, ctypes.uint32_t.ptr),
+                currentThread: kernel32.declare('GetCurrentThreadId',
+                    ctypes.default_abi, ctypes.uint32_t),
+                attachInput: user32.declare('AttachThreadInput',
+                    ctypes.default_abi, ctypes.bool,
+                    ctypes.uint32_t, ctypes.uint32_t, ctypes.bool),
+                setForeground: user32.declare('SetForegroundWindow',
+                    ctypes.default_abi, ctypes.bool, ptr),
+                bringToTop: user32.declare('BringWindowToTop',
+                    ctypes.default_abi, ctypes.bool, ptr),
+                isIconic: user32.declare('IsIconic',
+                    ctypes.default_abi, ctypes.bool, ptr),
+                showWindow: user32.declare('ShowWindow',
+                    ctypes.default_abi, ctypes.bool, ptr, ctypes.int32_t),
+                isWindow: user32.declare('IsWindow',
+                    ctypes.default_abi, ctypes.bool, ptr),
+                setWindowPos: user32.declare('SetWindowPos',
+                    ctypes.default_abi, ctypes.bool, ptr, ptr,
+                    ctypes.int32_t, ctypes.int32_t, ctypes.int32_t,
+                    ctypes.int32_t, ctypes.uint32_t)
+            };
+        }
+        catch (e) {
+            this._foregroundApi = null;
+        }
+        return this._foregroundApi;
+    },
+
+    focusWindow: function (win) {
+        try {
+            if (!win || win.closed) {
+                return;
+            }
+            win.focus();
+            if (typeof win.moveToAlertPosition === 'function') {
+                win.moveToAlertPosition();
+            }
+            if (Services.focus && Services.focus.activeWindow !== win) {
+                Services.focus.activeWindow = win;
+            }
+        }
+        catch (e) {}
+    },
+
+    forceForeground: function (handle) {
+        const api = this.getForegroundApi();
+        if (!api) {
+            return false;
+        }
+        try {
+            const hwnd = api.ctypes.voidptr_t(api.ctypes.UInt64(BigInt(handle)));
+            const foreground = api.getForeground();
+            if (!foreground.isNull()
+                    && this.normalizeHandle(foreground.toString()) === handle) {
+                return true;
+            }
+            const pid = api.ctypes.uint32_t(0);
+            const foregroundThread = foreground.isNull()
+                ? 0
+                : api.getWindowThread(foreground, pid.address()).value;
+            const ownThread = api.currentThread().value;
+            let attached = false;
+            if (foregroundThread && foregroundThread !== ownThread) {
+                try {
+                    attached = !!api.attachInput(ownThread, foregroundThread, true).value;
+                }
+                catch (e) {}
+            }
+            if (api.isIconic(hwnd).value) {
+                api.showWindow(hwnd, 9);
+            }
+            let raised = api.setForeground(hwnd).value;
+            if (!raised) {
+                raised = !!api.bringToTop(hwnd).value;
+            }
+            if (attached) {
+                try { api.attachInput(ownThread, foregroundThread, false); } catch (e) {}
+            }
+            if (!raised) {
+                const flags = 0x1 | 0x2 | 0x10;
+                const topmost = api.ctypes.voidptr_t(api.ctypes.Int64(-1));
+                const normal = api.ctypes.voidptr_t(api.ctypes.Int64(-2));
+                try {
+                    api.setWindowPos(hwnd, topmost, 0, 0, 0, 0, flags);
+                    setTimeout(function () {
+                        try {
+                            if (api.isWindow(hwnd).value) {
+                                api.setWindowPos(hwnd, normal, 0, 0, 0, 0, flags);
+                            }
+                        }
+                        catch (e) {}
+                    }, 900);
+                }
+                catch (e) {}
+            }
+            return raised;
+        }
+        catch (e) {
+            return false;
+        }
+    },
+
+    raiseWindowsWindow: function (win) {
+        const deadline = Date.now() + 3000;
+        const poll = () => {
+            if (!win || win.closed) {
+                return Promise.resolve(false);
+            }
+            const handle = this.nativeHandleOf(win);
+            if (handle) {
+                return Promise.resolve(this.forceForeground(handle));
+            }
+            if (Date.now() >= deadline) {
+                return Promise.resolve(false);
+            }
+            return new Promise(resolve => setTimeout(resolve, 150)).then(poll);
+        };
+        return Promise.resolve().then(poll).catch(() => false);
+    },
+
+    applyForegroundActivation: function () {
+        if (this._foregroundApplied) {
+            return;
+        }
+        try {
+            const internal = Zotero.Utilities && Zotero.Utilities.Internal;
+            const current = internal && internal.activate;
+            if (typeof current !== 'function' || current.__zoteroWPSForeground) {
+                return;
+            }
+            const self = this;
+            this._origActivate = current;
+            const patched = function (win) {
+                if (Zotero.Prefs.get('zotero-wps.keepDialogRaised') === false) {
+                    return self._origActivate.apply(this, arguments);
+                }
+                let target = null;
+                try {
+                    target = self.pickForegroundTarget(win);
+                    if (target) {
+                        if (Zotero.isWin) {
+                            self.raiseWindowsWindow(target).catch(() => {});
+                        }
+                        else {
+                            self.focusWindow(target);
+                        }
+                    }
+                }
+                catch (e) {}
+                const result = self._origActivate.apply(this, arguments);
+                if (target && !Zotero.isWin) {
+                    self.focusWindow(target);
+                }
+                return result;
+            };
+            patched.__zoteroWPSForeground = true;
+            internal.activate = patched;
+            this._foregroundApplied = true;
+        }
+        catch (e) {
+            Zotero.logError(e);
+        }
+    },
+
+    restoreForegroundActivation: function () {
+        if (!this._foregroundApplied) {
+            return;
+        }
+        try {
+            const internal = Zotero.Utilities && Zotero.Utilities.Internal;
+            if (this._origActivate && internal
+                    && internal.activate
+                    && internal.activate.__zoteroWPSForeground) {
+                internal.activate = this._origActivate;
+            }
+        }
+        catch (e) {
+            Zotero.logError(e);
+        }
+        this._origActivate = null;
+        this._foregroundApplied = false;
+    },
+
     applyKeepDialogRaised: function () {
         if (this._keepRaisedApplied) {
             return;
@@ -640,12 +932,18 @@ var ZoteroWPS = {
             this._sendResponsePatched = true;
         }
         this._pendingSendResponse = sendResponse;
+        if (!this._txActive) {
+            this._txActive = true;
+            this._heartbeatSeen = false;
+            this._lastBeat = 0;
+        }
         Zotero.HTTPIntegrationClient.sendResponse = function () {
             ZoteroWPS._pendingSendResponse = null;
             const result = sendResponse.apply(null, arguments);
             let body = arguments[2];
             if (typeof body === 'string' && body.indexOf('"Document.complete"') >= 0) {
                 ZoteroWPS.clearTxTimer();
+                ZoteroWPS.clearTxState();
                 ZoteroWPS.restoreKeepDialogRaised();
                 ZoteroWPS.restoreSendResponse();
             }
@@ -670,10 +968,21 @@ var ZoteroWPS = {
             ZoteroWPS.forceReset('Zotero WPS Bridge transaction timed out');
             try { Zotero.debug('Zotero WPS Bridge: transaction timed out'); } catch (e) {}
         }, 2 * 60 * 60 * 1000);
+        if (!this._txWatch) {
+            this._txWatch = setInterval(function () {
+                if (ZoteroWPS._txActive
+                        && ZoteroWPS._heartbeatSeen
+                        && Date.now() - ZoteroWPS._lastBeat > 30000) {
+                    ZoteroWPS.forceReset('Zotero WPS Bridge heartbeat timed out');
+                    try { Zotero.debug('Zotero WPS Bridge: heartbeat timed out'); } catch (e) {}
+                }
+            }, 5000);
+        }
     },
 
     forceReset: function (message) {
         this.clearTxTimer();
+        this.clearTxState();
         const pending = this._pendingSendResponse;
         this._pendingSendResponse = null;
         if (pending) {
@@ -704,10 +1013,20 @@ var ZoteroWPS = {
         }
     },
 
+    clearTxState: function () {
+        this._txActive = false;
+        this._heartbeatSeen = false;
+        this._lastBeat = 0;
+    },
+
     clearTxTimer: function () {
         if (this._txTimer) {
             clearTimeout(this._txTimer);
             this._txTimer = null;
+        }
+        if (this._txWatch) {
+            clearInterval(this._txWatch);
+            this._txWatch = null;
         }
     },
 
@@ -813,7 +1132,7 @@ var ZoteroWPS = {
         }
     },
 
-    getAddonDirs: async function () {
+    getAddonDirCandidates: function () {
         const home = this.getHome();
         const candidates = [];
         if (Zotero.isWin) {
@@ -839,7 +1158,90 @@ var ZoteroWPS = {
             candidates.push(PathUtils.join(home, '.local', 'share', 'Kingsoft', 'wps', 'jsaddons'));
             candidates.push(PathUtils.join(home, '.kingsoft', 'wps', 'jsaddons'));
         }
+        return candidates;
+    },
 
+    readRegistryString: function (root, path, name) {
+        try {
+            const Ci = Components.interfaces;
+            const key = Components.classes['@mozilla.org/windows-registry-key;1']
+                .createInstance(Ci.nsIWindowsRegKey);
+            key.open(root, path, key.ACCESS_READ);
+            try {
+                return String(key.readStringValue(name) || '');
+            }
+            finally {
+                key.close();
+            }
+        }
+        catch (e) {
+            return '';
+        }
+    },
+
+    detectWpsInstall: async function () {
+        if (Zotero.isWin) {
+            const Ci = Components.interfaces;
+            const common = 'Software\\Kingsoft\\Office\\6.0\\Common';
+            for (const [root, key] of [
+                [Ci.nsIWindowsRegKey.ROOT_KEY_CURRENT_USER, common],
+                [Ci.nsIWindowsRegKey.ROOT_KEY_LOCAL_MACHINE, common],
+                [Ci.nsIWindowsRegKey.ROOT_KEY_LOCAL_MACHINE,
+                    'Software\\WOW6432Node\\Kingsoft\\Office\\6.0\\Common']
+            ]) {
+                if (this.readRegistryString(root, key, 'InstallRoot')) {
+                    return true;
+                }
+            }
+            const bases = [
+                PathUtils.join(this.getEnv('LOCALAPPDATA') || '', 'Kingsoft', 'WPS Office'),
+                PathUtils.join(this.getEnv('ProgramFiles') || '', 'Kingsoft', 'WPS Office'),
+                PathUtils.join(this.getEnv('ProgramFiles') || '', 'WPS Office'),
+                PathUtils.join(this.getEnv('ProgramFiles(x86)') || '', 'Kingsoft', 'WPS Office')
+            ];
+            for (const base of bases) {
+                if (!base) {
+                    continue;
+                }
+                try {
+                    if (await IOUtils.exists(PathUtils.join(base, 'office6', 'wps.exe'))) {
+                        return true;
+                    }
+                }
+                catch (e) {}
+            }
+            return false;
+        }
+        if (Zotero.isMac) {
+            for (const path of [
+                '/Applications/wpsoffice.app',
+                '/Applications/WPS Office.app'
+            ]) {
+                try {
+                    if (await IOUtils.exists(path)) {
+                        return true;
+                    }
+                }
+                catch (e) {}
+            }
+            return false;
+        }
+        for (const path of [
+            '/opt/kingsoft/wps-office/office6/wps',
+            '/usr/local/kingsoft/wps-office/office6/wps'
+        ]) {
+            try {
+                if (await IOUtils.exists(path)) {
+                    return true;
+                }
+            }
+            catch (e) {}
+        }
+        return false;
+    },
+
+    getAddonDirs: async function (create) {
+        const candidates = this.getAddonDirCandidates();
         const result = [];
         const seen = new Set();
         // Windows and macOS filesystems are normally case-insensitive, and
@@ -857,6 +1259,23 @@ var ZoteroWPS = {
                 }
             }
             catch (e) {}
+        }
+        if (result.length || !create || !candidates.length) {
+            return result;
+        }
+        if (!(await this.detectWpsInstall())) {
+            return result;
+        }
+        const dir = candidates[0];
+        try {
+            await IOUtils.makeDirectory(dir, {
+                createAncestors: true,
+                ignoreExisting: true
+            });
+            result.push(dir);
+        }
+        catch (e) {
+            Zotero.logError(e);
         }
         return result;
     },
@@ -977,7 +1396,7 @@ var ZoteroWPS = {
     },
 
     install: async function () {
-        const dirs = await this.getAddonDirs();
+        const dirs = await this.getAddonDirs(true);
         if (!dirs.length) {
             throw new Error(this.t('zotero.error.noWpsDir'));
         }
@@ -1158,7 +1577,13 @@ var ZoteroWPS = {
             }
         }
         const localized = this.localizeRibbonXml(xml, layout);
-        await IOUtils.writeUTF8(PathUtils.join(target, 'ribbon.xml'), localized);
+        const path = PathUtils.join(target, 'ribbon.xml');
+        const existing = await this.readText(path);
+        if (existing === localized) {
+            return false;
+        }
+        await IOUtils.writeUTF8(path, localized);
+        return true;
     },
 
     writeConfig: async function (target) {
@@ -1175,6 +1600,10 @@ var ZoteroWPS = {
             }, null, 4)
             + ';\n';
         const path = PathUtils.join(target, 'js', 'config.js');
+        const existing = await this.readText(path);
+        if (existing === config) {
+            return false;
+        }
         await IOUtils.makeDirectory(PathUtils.parent(path), {
             createAncestors: true,
             ignoreExisting: true
@@ -1187,6 +1616,7 @@ var ZoteroWPS = {
         catch (e) {
             // Windows and some filesystems don't support POSIX modes.
         }
+        return true;
     },
 
     updateRegistries: async function (dir) {
@@ -1261,7 +1691,7 @@ var ZoteroWPS = {
         if (!force && Zotero.Prefs.get('zotero-wps.autoInstall') === false) {
             return;
         }
-        const dirs = await this.getAddonDirs();
+        const dirs = await this.getAddonDirs(true);
         if (!dirs.length) {
             return;
         }
@@ -1348,6 +1778,40 @@ var ZoteroWPS = {
         }
     },
 
+    checkForUpdates: async function () {
+        const id = 'zotero-wps@wps-zotero';
+        const urls = [
+            'https://zw.ckern.cn/updates.json',
+            'https://gitee.com/ckern/zotero-wps-bridge/raw/main/site/updates.json',
+            'https://raw.githubusercontent.com/ckern-cn/zotero-wps-bridge/main/site/updates.json'
+        ];
+        let lastError = null;
+        for (const url of urls) {
+            try {
+                const response = await Zotero.HTTP.request('GET', url, {
+                    timeout: 8000,
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
+                const data = JSON.parse(response.responseText || '{}');
+                const entry = data.addons && data.addons[id]
+                    && data.addons[id].updates && data.addons[id].updates[0];
+                if (!entry || !entry.version) {
+                    continue;
+                }
+                return {
+                    current: this.version,
+                    latest: entry.version,
+                    url: entry.update_link || '',
+                    newer: this.compareVersions(entry.version, this.version) > 0
+                };
+            }
+            catch (e) {
+                lastError = e;
+            }
+        }
+        throw lastError || new Error('No update manifest available');
+    },
+
     getStatus: async function () {
         const dirs = await this.getAddonDirs();
         const details = [];
@@ -1373,6 +1837,9 @@ var ZoteroWPS = {
             keepDialogRaised: Zotero.Prefs.get('zotero-wps.keepDialogRaised') !== false,
             ribbonLayout: this.getRibbonLayout(),
             tokenMasked: token ? token.substring(0, 6) + '…' + token.substring(token.length - 4) : '',
+            wpsDetected: await this.detectWpsInstall(),
+            heartbeatSeen: !!this._heartbeatSeen,
+            lastBeatAge: this._lastBeat ? Date.now() - this._lastBeat : null,
             locale: ['auto', 'en-US', 'zh-CN', 'zh-TW'].includes(this.localeOverride)
                 ? this.localeOverride
                 : 'auto',
