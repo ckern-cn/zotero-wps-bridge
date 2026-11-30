@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Zotero WPS Bridge Demo</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+  <div class="bg-grid"></div>
+
+  <div class="intro" id="intro">
+    <div class="intro-logo"><img src="assets/icon.svg" alt=""></div>
+    <div class="intro-kicker">ZOTERO × WPS 文字</div>
+    <h1>让 Zotero 的引文，<br><span>直接用在 WPS 文字里</span></h1>
+    <p>插入、编辑和刷新引文与参考文献。免费开源，本地运行，不需要 Python 或代理。</p>
+    <div class="intro-badges">
+      <span>免费开源</span><span>本地运行</span><span>Word 兼容</span>
+    </div>
+  </div>
+
+  <div class="workspace" id="workspace">
+    <div class="wps-frame">
+      <img class="wps-shot" id="shot-start" src="assets/wps-start.png" alt="">
+      <img class="wps-shot" id="shot-zotero" src="assets/wps-zotero.png" alt="">
+      <img class="wps-shot" id="shot-after" src="assets/wps-after.png" alt="">
+    </div>
+
+    <div class="multi-label" id="multi-label">
+      <strong>一个位置</strong><span>多篇文献</span>
+    </div>
+
+    <div class="update-card" id="update-card">
+      <div class="update-icon"><img src="assets/ribbon/refresh.svg" alt=""></div>
+      <div>
+        <strong>引文已更新</strong>
+        <small>2 条引文 · 1 条参考文献</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="dialog" id="dialog">
+    <div class="dialog-head">
+      <div class="dialog-brand">Z</div>
+      <div>
+        <strong>Zotero</strong>
+        <span>添加引文</span>
+      </div>
+      <div class="dialog-close">×</div>
+    </div>
+    <div class="dialog-search" id="dialog-search">
+      <span class="search-icon">⌕</span>
+      <span id="search-text"></span>
+      <span class="caret"></span>
+    </div>
+    <div class="dialog-hint">选择一条或多条文献，插入同一个引文位置</div>
+    <div class="dialog-list">
+      <div class="dialog-item" id="dlg-item-1">
+        <span class="check"></span>
+        <div><strong>张三. 开放科学时代的文献管理.</strong><small>2024 · 期刊论文</small></div>
+      </div>
+      <div class="dialog-item" id="dlg-item-2">
+        <span class="check"></span>
+        <div><strong>李四, 王五. 中文办公软件中的引文工作流.</strong><small>2023 · 期刊论文</small></div>
+      </div>
+      <div class="dialog-item" id="dlg-item-3">
+        <span class="check"></span>
+        <div><strong>王六. 数字人文研究方法.</strong><small>2022 · 图书</small></div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <span class="selected-count" id="selected-count">已选择 0 条</span>
+      <button class="dialog-insert" id="dlg-insert">插入引文</button>
+    </div>
+  </div>
+
+  <div class="cursor" id="cursor">
+    <svg viewBox="0 0 28 34" aria-hidden="true">
+      <path d="M3 2l22 14-9.5 2.5L11 31z" fill="#fff" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="click-ring" id="click-ring"></div>
+
+  <div class="features" id="features">
+    <div class="features-head">
+      <span>为什么是 Zotero WPS Bridge</span>
+      <h2>把 Zotero 的能力，带进 WPS</h2>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card"><strong>免费开源</strong><small>AGPL-3.0 · 代码可审计</small></div>
+      <div class="feature-card"><strong>本地运行</strong><small>文档不上传</small></div>
+      <div class="feature-card"><strong>无需 Python</strong><small>不装代理或额外服务</small></div>
+      <div class="feature-card"><strong>Word 兼容</strong><small>同一份 docx 继续编辑</small></div>
+    </div>
+  </div>
+
+  <div class="cta" id="cta">
+    <div class="cta-logo"><img src="assets/icon.svg" alt=""></div>
+    <div class="cta-kicker">ZOTERO WPS BRIDGE</div>
+    <h2>在 WPS 文字里，<br>直接用 Zotero 引文</h2>
+    <div class="cta-url">zw.ckern.cn</div>
+    <div class="cta-meta">免费下载 · 开源 · 本地优先</div>
+    <div class="cta-button">免费下载</div>
+  </div>
+
+  <div class="caption" id="caption"></div>
+  <div class="stage-mark">界面示意</div>
+</div>
+<script src="demo.js"></script>
+</body>
+</html>
