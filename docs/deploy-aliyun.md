@@ -1,30 +1,42 @@
-# 部署到阿里云香港轻量服务器
+# 部署到阿里云服务器（生产 B）
 
 目标域名：`https://zw.ckern.cn/`  
-当前 DNS：`zw.ckern.cn -> 47.243.7.75`
+当前 DNS：`zw.ckern.cn -> 8.160.184.108`
 
 ## 当前部署状态
 
-2026-11-22 已完成部署：
+2026-12-02 已迁移到服务器 B：
 
-- SSH：`ssh -p 12306 -l root ckern.cn`（密钥登录）
+- SSH：`ssh -l root ckern.cn`（或 `ssh root@8.160.184.108`）
 - Web 根目录：`/webapps/zw.ckern.cn`
 - Nginx 配置：`/etc/nginx/apps/zw.ckern.cn.conf`
 - 启动链接：`/etc/nginx/apps.enabled/zw.ckern.cn.conf`
 - 证书：`/etc/nginx/ssl/ckern.cn/cert.pem`（SAN 包含 `*.ckern.cn`）
 - `https://zw.ckern.cn/`、`/en/`、`/updates.json` 和安装包均已验证返回 200
-- HTTP/2 正常，`updates.json` 的 SHA-256 与实际 XPI 一致
-
-当前 `80/tcp` 在服务器 firewalld 中已放行，但从外网访问仍超时，需要在阿里云轻量服务器控制台的安全组中放行 80，才能完成 HTTP → HTTPS 跳转和部分 ACME 校验。
+- HTTP/2 正常，80/443 已在安全组和 nginx 放行
 
 站点通过 `https://ats.ckern.cn/rv.js/298511030001733` 统计访问量。该统计依赖浏览器发送 `Referer`，因此 `Referrer-Policy` 不能设为 `no-referrer`；当前 Nginx 使用 `strict-origin-when-cross-origin`，会向统计域名发送站点来源。
 
-## 一键部署（拿到 SSH 后）
+## 一键部署
 
 ```bash
-DEPLOY_HOST=47.243.7.75 \
+npm run deploy:site
+```
+
+脚本默认使用：
+
+```text
+DEPLOY_HOST=8.160.184.108
+DEPLOY_PORT=22
+DEPLOY_PATH=/webapps/zw.ckern.cn
+```
+
+需要覆盖时：
+
+```bash
+DEPLOY_HOST=8.160.184.108 \
 DEPLOY_USER=root \
-DEPLOY_PORT=12306 \
+DEPLOY_PORT=22 \
 DEPLOY_PATH=/webapps/zw.ckern.cn \
 npm run deploy:site
 ```

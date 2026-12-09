@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.13
+
+- 修复 Zotero 10 下 WPS 加载项收不到 CORS 响应头的问题：Zotero 10 不再给请求处理器赋值 `handler.origin`，`_generateResponse` 现在通过 `getRequestOrigin()` 兼容旧的 `handler.origin` 与新的 `handler.headers.origin`，避免跨域请求被拦截后 WPS 无法连接 Zotero。
+- 新增回归测试，覆盖 `/wps/*` 的预检与 POST 响应、非 WPS 路径不放行、非受信 Origin 不放行。
+
 ## 0.2.12
 
 - WPS 功能区选项卡改名为「Zotero WPS」，避免与 WPS 从 Word 模板加载出的「Zotero」选项卡混淆。

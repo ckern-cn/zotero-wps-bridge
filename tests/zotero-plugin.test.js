@@ -102,3 +102,65 @@ test('uninstalling the Zotero plugin also cleans up the WPS add-in', () => {
     assert.match(bootstrap, /reason === ADDON_UNINSTALL/);
     assert.match(bootstrap, /ZoteroWPS\.uninstall\(\)/);
 });
+
+test('request origin is read from the legacy property and from Zotero 10 headers', () => {
+    const plugin = loadPlugin();
+    assert.equal(plugin.getRequestOrigin({ origin: 'null' }), 'null');
+    assert.equal(plugin.getRequestOrigin({ headers: { origin: 'null' } }), 'null');
+    assert.equal(plugin.getRequestOrigin({}), '');
+    assert.equal(plugin.getRequestOrigin(null), '');
+});
+
+test('CORS headers are emitted for Zotero 10 handlers that only expose headers.origin', () => {
+    function RequestHandler() {}
+    RequestHandler.prototype._generateResponse = function (status, contentTypeOrHeaders, body) {
+        let response = 'HTTP/1.0 ' + status + ' OK\r\n';
+        if (contentTypeOrHeaders) {
+            response += 'Content-Type: ' + contentTypeOrHeaders + '\r\n';
+        }
+        if (body) {
+            response += '\r\n' + body;
+        }
+        else {
+            response += 'Content-Length: 0\r\n\r\n';
+        }
+        return response;
+    };
+
+    const plugin = loadPlugin({
+        Zotero: { logError: () => {}, Server: { RequestHandler } }
+    });
+    plugin.patchServer();
+    const generate = RequestHandler.prototype._generateResponse;
+
+    // Zotero 10 no longer assigns handler.origin, so the WPS add-in's
+    // cross-origin requests would otherwise get no CORS headers at all.
+    const preflight = new RequestHandler();
+    preflight.pathname = '/wps/ping';
+    preflight.headers = { origin: 'null' };
+    const preflightResponse = generate.call(preflight, 200);
+    assert.match(preflightResponse, /Access-Control-Allow-Origin: null\r\n/);
+    assert.match(preflightResponse,
+        /Access-Control-Allow-Headers: Content-Type, X-Zotero-WPS-Token\r\n/);
+
+    const post = new RequestHandler();
+    post.pathname = '/wps/execCommand';
+    post.headers = { origin: 'null' };
+    const postResponse = generate.call(post, 200, 'application/json', '{"ok":true}');
+    assert.match(postResponse, /Access-Control-Allow-Origin: null\r\n/);
+    assert.match(postResponse, /\r\n\r\n\{"ok":true\}$/);
+
+    const foreign = new RequestHandler();
+    foreign.pathname = '/connector/ping';
+    foreign.headers = { origin: 'null' };
+    assert.doesNotMatch(generate.call(foreign, 200, 'text/plain', 'ok'),
+        /Access-Control-Allow-Origin/);
+
+    const untrusted = new RequestHandler();
+    untrusted.pathname = '/wps/ping';
+    untrusted.headers = { origin: 'https://example.com' };
+    assert.doesNotMatch(generate.call(untrusted, 200, 'text/plain', 'ok'),
+        /Access-Control-Allow-Origin/);
+
+    plugin.unpatchServer();
+});

@@ -44,6 +44,8 @@
 
 ## 安装
 
+完整图文使用手册见 [`docs/usage-guide.md`](docs/usage-guide.md)。
+
 Linux 完整安装说明（含 deb/rpm、Flatpak/Snap、Wayland、手动安装与故障排查）见 [`docs/install-linux.md`](docs/install-linux.md)。
 
 ### 1. 安装 Zotero 插件
@@ -276,7 +278,7 @@ CODE_OF_CONDUCT.md          # 行为准则
 
 ## 工作室
 
-本项目由 [ckern studio](https://ckern.cn/) 维护。ckern 是一家只做本地优先软件的独立工作室。
+本项目由 [CKern代码坞](https://ckern.cn/) 维护。CKern代码坞 是一家只做本地优先软件的独立工作室。
 
 ## 致谢与许可证
 

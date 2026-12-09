@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Deploy the static site to the Alibaba Cloud Hong Kong server.
-#
-# Required:
-#   DEPLOY_HOST=47.243.7.75
+# Deploy the static site to the Alibaba Cloud production server (B).
 #
 # Optional:
+#   DEPLOY_HOST=8.160.184.108
 #   DEPLOY_USER=root
 #   DEPLOY_PORT=22
 #   DEPLOY_PATH=/webapps/zw.ckern.cn
@@ -16,11 +14,11 @@ set -euo pipefail
 # copies site/ (including downloads) to the server.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEPLOY_HOST="${DEPLOY_HOST:-8.160.184.108}"
 DEPLOY_USER="${DEPLOY_USER:-root}"
 DEPLOY_PORT="${DEPLOY_PORT:-22}"
 DEPLOY_PATH="${DEPLOY_PATH:-/webapps/zw.ckern.cn}"
 DEPLOY_RELOAD="${DEPLOY_RELOAD:-nginx -t && systemctl reload nginx}"
-: "${DEPLOY_HOST:?Set DEPLOY_HOST, for example DEPLOY_HOST=47.243.7.75}"
 
 cd "$ROOT"
 UPDATE_URL='https://zw.ckern.cn/updates.json' \

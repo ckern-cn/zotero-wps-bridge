@@ -14,7 +14,7 @@ var ZoteroWPSGlobal = this;
 
 var ZoteroWPS = {
     id: null,
-    version: '0.2.12',
+    version: '0.2.13',
     rootURI: null,
     token: null,
     addonFiles: null,
@@ -342,10 +342,11 @@ var ZoteroWPS = {
         proto._generateResponse = function (status, contentTypeOrHeaders, body) {
             let response = self._origGenerateResponse.apply(this, arguments);
             try {
-                if (self.isWpsPath(this.pathname) && self.isAllowedOrigin(this.origin)) {
+                const origin = self.getRequestOrigin(this);
+                if (self.isWpsPath(this.pathname) && self.isAllowedOrigin(origin)) {
                     if (!/Access-Control-Allow-Origin:/i.test(response)) {
                         const headers = [
-                            'Access-Control-Allow-Origin: ' + this.origin,
+                            'Access-Control-Allow-Origin: ' + origin,
                             'Access-Control-Allow-Methods: GET, POST, OPTIONS',
                             'Access-Control-Allow-Headers: Content-Type, X-Zotero-WPS-Token',
                             'Access-Control-Allow-Private-Network: true',
@@ -372,6 +373,22 @@ var ZoteroWPS = {
 
     isWpsPath: function (pathname) {
         return typeof pathname === 'string' && pathname.indexOf('/wps/') === 0;
+    },
+
+    getRequestOrigin: function (handler) {
+        if (!handler) {
+            return '';
+        }
+        if (handler.origin) {
+            return String(handler.origin);
+        }
+        // Zotero 10 stopped assigning handler.origin and keeps request headers
+        // in a case-insensitive Headers proxy instead.
+        const headers = handler.headers;
+        if (headers && headers.origin) {
+            return String(headers.origin);
+        }
+        return '';
     },
 
     isAllowedOrigin: function (origin) {
