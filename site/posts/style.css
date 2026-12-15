@@ -1,0 +1,280 @@
+/* Article pages for zw.ckern.cn. Shares the main design tokens in styles.css. */
+
+.post-shell {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.post-header {
+    padding: 54px 0 30px;
+    border-bottom: 1px solid rgba(120, 145, 170, 0.22);
+}
+
+.post-navigation {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+    margin-bottom: 22px;
+}
+
+.post-navigation a {
+    color: #0a66c2;
+    text-decoration: none;
+}
+
+.post-navigation a:hover {
+    text-decoration: underline;
+}
+
+.post-kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0a66c2;
+    margin-bottom: 12px;
+}
+
+.post-title {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    line-height: 1.25;
+    margin: 0 0 16px;
+}
+
+.post-lede {
+    font-size: 1.1rem;
+    line-height: 1.75;
+    color: #45566a;
+    margin: 0 0 18px;
+}
+
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 0.88rem;
+    color: #607184;
+}
+
+.post-main {
+    padding: 34px 0 60px;
+}
+
+.post-main h2 {
+    font-size: 1.55rem;
+    line-height: 1.35;
+    margin: 48px 0 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(120, 145, 170, 0.18);
+}
+
+.post-main h3 {
+    font-size: 1.18rem;
+    margin: 30px 0 10px;
+}
+
+.post-main p,
+.post-main li {
+    line-height: 1.85;
+    color: #2d3e50;
+}
+
+.post-main p {
+    margin: 14px 0;
+}
+
+.post-main ol,
+.post-main ul {
+    padding-left: 24px;
+    margin: 14px 0;
+}
+
+.post-main li {
+    margin: 8px 0;
+}
+
+.post-main strong {
+    color: #14293f;
+}
+
+.post-main a {
+    color: #0a66c2;
+}
+
+.post-toc {
+    background: #f2f7fb;
+    border: 1px solid #d7e5ef;
+    border-radius: 12px;
+    padding: 18px 24px;
+    margin: 0 0 32px;
+}
+
+.post-toc h2 {
+    border: 0;
+    padding: 0;
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.post-toc ol {
+    margin: 0;
+    padding-left: 22px;
+    columns: 2;
+}
+
+.post-toc a {
+    text-decoration: none;
+}
+
+.post-toc a:hover {
+    text-decoration: underline;
+}
+
+.post-step {
+    background: #fff;
+    border: 1px solid #dbe5ee;
+    border-left: 4px solid #0a66c2;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 22px 0;
+}
+
+.post-step h3 {
+    margin-top: 0;
+}
+
+.post-note,
+.post-warning {
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 22px 0;
+    line-height: 1.75;
+}
+
+.post-note {
+    background: #eef6ff;
+    border-left: 4px solid #0a66c2;
+}
+
+.post-warning {
+    background: #fff7e6;
+    border-left: 4px solid #d97706;
+}
+
+.post-figure {
+    margin: 24px 0;
+}
+
+.post-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #d7e2ec;
+    border-radius: 10px;
+}
+
+.post-figure figcaption {
+    font-size: 0.85rem;
+    color: #607184;
+    margin-top: 8px;
+    line-height: 1.6;
+}
+
+.post-code {
+    background: #0f2236;
+    color: #e7f0f8;
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 0.88rem;
+    line-height: 1.65;
+}
+
+.post-cta {
+    background: linear-gradient(135deg, #0a1b2c, #143a5c);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    margin: 46px 0 12px;
+}
+
+.post-cta h2 {
+    border: 0;
+    padding: 0;
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: 1.5rem;
+}
+
+.post-cta p {
+    color: #d7e6f3;
+}
+
+.post-cta a {
+    color: #9ed0ff;
+}
+
+.post-button {
+    display: inline-block;
+    background: #fff;
+    color: #0a1b2c !important;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    margin: 14px 10px 0 0;
+}
+
+.post-button-secondary {
+    background: transparent;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.post-related {
+    border-top: 1px solid rgba(120, 145, 170, 0.22);
+    margin-top: 44px;
+    padding-top: 22px;
+}
+
+.post-related h2 {
+    border: 0;
+    padding: 0;
+    margin-top: 0;
+    font-size: 1.15rem;
+}
+
+.post-related ul {
+    padding-left: 20px;
+}
+
+.post-footer {
+    border-top: 1px solid rgba(120, 145, 170, 0.22);
+    padding: 26px 0 50px;
+    font-size: 0.9rem;
+    color: #607184;
+}
+
+.post-footer a {
+    color: #0a66c2;
+    text-decoration: none;
+    margin-right: 16px;
+}
+
+.post-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .post-toc ol {
+        columns: 1;
+    }
+
+    .post-header {
+        padding-top: 32px;
+    }
+}

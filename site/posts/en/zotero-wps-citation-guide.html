@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Insert Zotero Citations and a Bibliography in WPS Writer</title>
+<meta name="description" content="A step-by-step guide to inserting and editing Zotero citations in WPS Writer, generating a bibliography, and refreshing your document. Free and open source, no Python or proxy required.">
+<meta name="keywords" content="Zotero WPS Writer,citations in WPS,Zotero bibliography WPS,insert Zotero citation WPS,zotero-wps-bridge">
+<meta name="author" content="CKern Code Dock">
+<meta name="theme-color" content="#0a1b2c">
+<link rel="canonical" href="https://zw.ckern.cn/posts/en/zotero-wps-citation-guide.html">
+<link rel="alternate" hreflang="en" href="https://zw.ckern.cn/posts/en/zotero-wps-citation-guide.html">
+<link rel="alternate" hreflang="zh-CN" href="https://zw.ckern.cn/posts/zotero-wps-citation-guide.html">
+<link rel="alternate" hreflang="x-default" href="https://zw.ckern.cn/posts/en/zotero-wps-citation-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Zotero WPS Bridge">
+<meta property="og:title" content="How to Insert Zotero Citations and a Bibliography in WPS Writer">
+<meta property="og:description" content="Free and open-source Zotero integration for WPS Writer: insert citations, add page numbers, and build a bibliography in a few steps.">
+<meta property="og:url" content="https://zw.ckern.cn/posts/en/zotero-wps-citation-guide.html">
+<meta property="og:image" content="https://zw.ckern.cn/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../style.css">
+<script src="../../config.js"></script>
+<script src="../../app.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to insert Zotero citations and a bibliography in WPS Writer",
+  "description": "Use Zotero WPS Bridge to insert, edit, and refresh citations and bibliographies in WPS Writer.",
+  "inLanguage": "en",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "author": { "@type": "Organization", "name": "CKern Code Dock", "url": "https://ckern.cn/" },
+  "publisher": { "@type": "Organization", "name": "CKern Code Dock", "url": "https://ckern.cn/" },
+  "mainEntityOfPage": "https://zw.ckern.cn/posts/en/zotero-wps-citation-guide.html"
+}
+</script>
+</head>
+<body>
+<span id="top" class="top-anchor" aria-hidden="true"></span>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="../../en/">
+      <img src="../../assets/icon.svg" alt="" width="42" height="42">
+      <span class="brand-text">
+        <strong>Zotero WPS Bridge</strong>
+        <small>WPS Writer × Zotero</small>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+      <span class="sr-only">Open navigation</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="../../en/">Home</a>
+      <a href="../zotero-wps-citation-guide.html">安装教程 (中文)</a>
+      <a href="#insert">Citations</a>
+      <a href="#bibliography">Bibliography</a>
+      <a href="../../en/#faq">FAQ</a>
+      <a href="../../en/#download">Download</a>
+      <a class="lang-link" href="../zotero-wps-citation-guide.html" hreflang="zh-CN">中文</a>
+      <a class="repo-pill" data-link="repo" href="https://gitee.com/ckern/zotero-wps-bridge" target="_blank" rel="noopener" aria-label="Gitee repository" title="Gitee repository">Gitee</a>
+    </nav>
+  </div>
+</header>
+
+<div class="post-shell">
+  <div class="post-header">
+    <div class="post-navigation">
+      <a href="../../en/">Home</a><span aria-hidden="true">›</span><span>Guides</span><span aria-hidden="true">›</span><span>Citations</span>
+    </div>
+    <span class="post-kicker">Guide · about 5 min</span>
+    <h1 class="post-title">How to Insert Zotero Citations and a Bibliography in WPS Writer</h1>
+    <p class="post-lede">This guide walks you through searching your Zotero library, inserting a citation, adding page numbers, and building a bibliography in WPS Writer. No Python, proxy, or cloud account is needed — your library and documents stay on your computer.</p>
+    <div class="post-meta">
+      <span>Published 2026-12-15</span>
+      <span>Applies to <strong data-version>0.2.13</strong></span>
+      <span>Zotero 7+ · WPS Writer</span>
+    </div>
+  </div>
+
+  <main class="post-main" id="main">
+    <nav class="post-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#prepare">Before you start</a></li>
+        <li><a href="#connect">Check the connection</a></li>
+        <li><a href="#insert">Insert your first citation</a></li>
+        <li><a href="#edit">Page numbers and prefixes</a></li>
+        <li><a href="#bibliography">Insert the bibliography</a></li>
+        <li><a href="#style">Change style and refresh</a></li>
+        <li><a href="#faq">Troubleshooting</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="prepare">1. Before you start</h2>
+    <ul>
+      <li><strong>Zotero 7 or newer</strong> is running, with at least one complete item (author, year, title).</li>
+      <li><strong>Zotero WPS Bridge</strong> is installed and the <strong>Zotero WPS</strong> ribbon tab is visible in WPS Writer. If not, see the <a href="../../en/#install">installation section</a> on the home page.</li>
+      <li>You have a <code>.docx</code> document open. Work on a copy for your first attempt and save it before making big changes.</li>
+    </ul>
+    <figure class="post-figure">
+      <img src="../../assets/posts/zotero-main.png" alt="Zotero main window with the library on the left" loading="lazy">
+      <figcaption>Prepare your Zotero items first. WPS only displays citations; Zotero owns the library.</figcaption>
+    </figure>
+
+    <h2 id="connect">2. Check the connection</h2>
+    <p>Keep Zotero running (minimized is fine). In WPS Writer, open your document, switch to the <strong>Zotero WPS</strong> tab and click <strong>Check Connection</strong>. If it fails, open <strong>Zotero → Edit → Settings → WPS</strong>, click <strong>Refresh Status</strong>, reinstall the WPS add-in if needed, and fully restart WPS.</p>
+    <div class="post-note">The plugin scans local ports 23119–23131 automatically, so you normally do not need to configure a port. The collaboration channel is local only.</div>
+
+    <h2 id="insert">3. Insert your first citation</h2>
+    <div class="post-step">
+      <h3>Step 1: Place the cursor</h3>
+      <p>Click where the citation should appear — for example at the end of a sentence or inside parentheses.</p>
+    </div>
+    <div class="post-step">
+      <h3>Step 2: Open the citation picker</h3>
+      <p>On the <strong>Zotero WPS</strong> tab, click <strong>Add/Edit Citation</strong> (keytip <code>C</code>). Zotero comes to the foreground and opens its native item picker.</p>
+    </div>
+    <div class="post-step">
+      <h3>Step 3: Search and select</h3>
+      <p>Search by author, title, year, DOI, or keyword. Select one item and click <strong>OK</strong>. To cite several items at once, hold <code>Ctrl</code> (<code>Cmd</code> on macOS) while selecting.</p>
+    </div>
+    <div class="post-step">
+      <h3>Step 4: Confirm the result</h3>
+      <p>Back in WPS, a formatted citation such as <code>(Chen et al., 2021)</code> appears at the cursor. The exact format is controlled by your CSL style and bibliography language.</p>
+    </div>
+    <figure class="post-figure">
+      <img src="../../assets/posts/wps-start.png" alt="WPS Writer ribbon with Zotero buttons" loading="lazy">
+      <figcaption>Real WPS screenshots captured before the tab was renamed. The tab is called <strong>Zotero WPS</strong> in 0.2.13; button behaviour is the same.</figcaption>
+    </figure>
+    <figure class="post-figure">
+      <img src="../../assets/posts/wps-citation.png" alt="WPS document with a citation inserted" loading="lazy">
+      <figcaption>Click an existing citation and choose <strong>Add/Edit Citation</strong> again to reopen Zotero's editor.</figcaption>
+    </figure>
+
+    <h2 id="edit">4. Page numbers, prefixes, and multiple items</h2>
+    <p>This bridge reuses Zotero's own citation editor rather than inventing another one. Click an inserted citation, then <strong>Add/Edit Citation</strong> again to set:</p>
+    <table>
+      <thead><tr><th>To change</th><th>In Zotero's editor</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Page / locator</td><td>locator field</td><td><code>42</code>, <code>42-45</code></td></tr>
+        <tr><td>Prefix / suffix</td><td>Prefix / Suffix</td><td><code>see </code>, <code>, emphasis added</code></td></tr>
+        <tr><td>Suppress author</td><td>Suppress author</td><td><code>(2021)</code></td></tr>
+        <tr><td>Multiple items</td><td>multi-select in picker</td><td><code>(A 2020; B 2021)</code></td></tr>
+      </tbody>
+    </table>
+    <div class="post-warning">A locator affects only that one citation; it does not edit the Zotero item. To change authors, year, or title, edit the item in Zotero and then click <strong>Refresh</strong> in WPS.</div>
+
+    <h2 id="bibliography">5. Insert the bibliography</h2>
+    <p>Place the cursor where the bibliography should go (usually the end of the document), then click <strong>Add/Edit Bibliography</strong> (keytip <code>B</code>). Zotero includes only the items actually cited in the document. Uncited items are not added.</p>
+    <figure class="post-figure">
+      <img src="../../assets/posts/wps-after.png" alt="WPS document with citations and bibliography" loading="lazy">
+      <figcaption>Citations and the bibliography are generated by Zotero using the current CSL style.</figcaption>
+    </figure>
+
+    <h2 id="style">6. Change style and refresh</h2>
+    <p><strong>Document Preferences</strong> (keytip <code>P</code>) lets you pick a CSL style — APA, MLA, Chicago, GB/T 7714, Vancouver, and more — and a bibliography language that controls <code>et al.</code> versus localized forms. Settings are stored per document; switching styles does not break citation links.</p>
+    <p>After changing styles, languages, or Zotero items, click <strong>Refresh</strong> (keytip <code>R</code>) in WPS. It rebuilds every citation and the bibliography from Zotero. Refreshing is idempotent and safe to repeat.</p>
+
+    <h2 id="faq">7. Troubleshooting</h2>
+    <h3>No Zotero WPS tab?</h3>
+    <p>Fully quit WPS, open <strong>Zotero → Settings → WPS</strong>, click <strong>Install / Repair WPS Add-in</strong>, then reopen WPS and accept any add-in trust prompt.</p>
+    <h3>Cannot connect to Zotero?</h3>
+    <p>Make sure Zotero is running, click <strong>Refresh Status</strong> in Zotero's WPS settings, and then <strong>Check Connection</strong> in WPS. The bridge automatically scans ports 23119–23131.</p>
+    <h3>An item is missing from the bibliography?</h3>
+    <p>Only cited items appear. Confirm the citation is really in the document, then click <strong>Refresh</strong>.</p>
+
+    <div class="post-cta">
+      <h2>New to the plugin?</h2>
+      <p>Free and open source (AGPL-3.0-or-later), local-first, Windows / macOS / Linux.</p>
+      <a class="post-button" data-download="xpi" href="/downloads/zotero-wps-bridge-latest.xpi">Download the Zotero plugin (.xpi)</a>
+      <a class="post-button post-button-secondary" href="../../en/">Visit the English home page</a>
+    </div>
+
+    <section class="post-related">
+      <h2>Related</h2>
+      <ul>
+        <li><a href="../../en/#faq">Frequently asked questions</a></li>
+        <li><a href="../../en/#community">Community and support</a></li>
+        <li><a href="../zotero-wps-citation-guide.html">中文版：WPS 文字里怎么插入 Zotero 引文和参考文献</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="post-footer">
+    <a href="../../en/">Back to English home page</a>
+    <a href="../zotero-wps-citation-guide.html">中文版本</a>
+    <a href="../../en/#download">Download</a>
+    <a data-link="repo" href="https://gitee.com/ckern/zotero-wps-bridge">Gitee repository</a>
+    <p>© 2026 Zotero WPS Bridge contributors · AGPL-3.0-or-later. Zotero and WPS are trademarks of their respective owners; this project is not affiliated with them.</p>
+  </footer>
+</div>
+
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+</button>
+</body>
+</html>

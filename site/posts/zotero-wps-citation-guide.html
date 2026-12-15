@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPS 文字里怎么插入 Zotero 引文和参考文献（完整教程）</title>
+<meta name="description" content="一步一步教你用 Zotero WPS Bridge 在 WPS 文字中插入、编辑 Zotero 引文，生成参考文献表并刷新文档。免费开源，无需 Python 或代理。">
+<meta name="keywords" content="WPS 插入 Zotero 引文,Zotero WPS 教程,WPS 参考文献自动生成,Zotero WPS Bridge,WPS 论文写作">
+<meta name="author" content="CKern代码坞">
+<meta name="theme-color" content="#0a1b2c">
+<link rel="canonical" href="https://zw.ckern.cn/posts/zotero-wps-citation-guide.html">
+<link rel="alternate" hreflang="zh-CN" href="https://zw.ckern.cn/posts/zotero-wps-citation-guide.html">
+<link rel="alternate" hreflang="en" href="https://zw.ckern.cn/posts/en/zotero-wps-citation-guide.html">
+<link rel="alternate" hreflang="x-default" href="https://zw.ckern.cn/posts/zotero-wps-citation-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="Zotero WPS Bridge">
+<meta property="og:title" content="WPS 文字里怎么插入 Zotero 引文和参考文献（完整教程）">
+<meta property="og:description" content="免费开源的 Zotero × WPS 文字桥接插件，教你 5 步插入引文、参考文献并刷新。">
+<meta property="og:url" content="https://zw.ckern.cn/posts/zotero-wps-citation-guide.html">
+<meta property="og:image" content="https://zw.ckern.cn/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="style.css">
+<script src="../config.js"></script>
+<script src="../app.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "在 WPS 文字中插入 Zotero 引文和参考文献",
+  "description": "使用 Zotero WPS Bridge 在 WPS Writer 中插入与刷新 Zotero 引文和参考文献。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "author": { "@type": "Organization", "name": "CKern代码坞", "url": "https://ckern.cn/" },
+  "publisher": { "@type": "Organization", "name": "CKern代码坞", "url": "https://ckern.cn/" },
+  "mainEntityOfPage": "https://zw.ckern.cn/posts/zotero-wps-citation-guide.html"
+}
+</script>
+</head>
+<body>
+<span id="top" class="top-anchor" aria-hidden="true"></span>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="../">
+      <img src="../assets/icon.svg" alt="" width="42" height="42">
+      <span class="brand-text">
+        <strong>Zotero WPS Bridge</strong>
+        <small>WPS 文字 × Zotero</small>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+      <span class="sr-only">打开导航</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
+      <a href="../">首页</a>
+      <a href="../#install">安装</a>
+      <a href="zotero-wps-install-guide.html">安装教程</a>
+      <a href="zotero-wps-citation-guide.html">引文教程</a>
+      <a href="../#faq">常见问题</a>
+      <a href="../#download">下载</a>
+      <a class="lang-link" href="en/zotero-wps-citation-guide.html" hreflang="en">EN</a>
+      <a class="repo-pill" data-link="repo" href="https://gitee.com/ckern/zotero-wps-bridge" target="_blank" rel="noopener" aria-label="Gitee 主仓库" title="Gitee 主仓库">Gitee</a>
+    </nav>
+  </div>
+</header>
+
+<div class="post-shell">
+  <div class="post-header">
+    <div class="post-navigation">
+      <a href="../">首页</a><span aria-hidden="true">›</span><span>教程</span><span aria-hidden="true">›</span><span>引文与参考文献</span>
+    </div>
+    <span class="post-kicker">使用教程 · 约 5 分钟</span>
+    <h1 class="post-title">WPS 文字里怎么插入 Zotero 引文和参考文献</h1>
+    <p class="post-lede">这篇教程从零开始：装好插件后，如何在 WPS 文字里搜索文献、插入引文、加上页码，并一键生成参考文献表。全程不需要 Python、代理或第三方账号，文献数据只留在你本机。</p>
+    <div class="post-meta">
+      <span>发布于 2026-12-15</span>
+      <span>适用版本 <strong data-version>0.2.13</strong></span>
+      <span>适用：Zotero 7+ · WPS 文字</span>
+    </div>
+  </div>
+
+  <main class="post-main" id="main">
+    <nav class="post-toc" aria-label="本文目录">
+      <h2>本文内容</h2>
+      <ol>
+        <li><a href="#prepare">开始前的准备</a></li>
+        <li><a href="#connect">确认 Zotero 与 WPS 已连通</a></li>
+        <li><a href="#insert">插入第一条引文</a></li>
+        <li><a href="#edit">加页码、前缀与多文献</a></li>
+        <li><a href="#bibliography">生成参考文献表</a></li>
+        <li><a href="#style">换样式与刷新文档</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="prepare">1. 开始前的准备</h2>
+    <p>先确认这几件事，后面就不会卡住：</p>
+    <ul>
+      <li><strong>Zotero 7 或更新版本</strong>已在运行，文献库里至少有一条完整文献（作者、年份、标题）。</li>
+      <li>已安装 <strong>Zotero WPS Bridge 插件</strong>，并且 WPS 文字里能看到 <strong>「Zotero WPS」</strong> 功能区标签。没装的话先看 <a href="zotero-wps-install-guide.html">安装教程</a>。</li>
+      <li>WPS 文字打开了一个 <code>.docx</code> 文档。第一次试建议先用副本，动手前 <code>Ctrl+S</code> 备份。</li>
+    </ul>
+    <figure class="post-figure">
+      <img src="../assets/posts/zotero-main.png" alt="Zotero 主界面，左侧为文献库，右侧为条目信息" loading="lazy">
+      <figcaption>Zotero 里先把文献条目准备好；WPS 只负责插入和显示，不维护文献库。</figcaption>
+    </figure>
+
+    <h2 id="connect">2. 确认 Zotero 与 WPS 已连通</h2>
+    <div class="post-step">
+      <h3>步骤 1：保持 Zotero 运行</h3>
+      <p>Zotero 最小化即可，但不要退出。插件通过本机 <code>127.0.0.1</code> 的 23119–23131 端口通信，Zotero 退出后 WPS 侧就找不到桥。</p>
+    </div>
+    <div class="post-step">
+      <h3>步骤 2：在 WPS 里检查连接</h3>
+      <p>打开 <code>.docx</code>，切到 <strong>Zotero WPS</strong> 标签 → 点 <strong>检查连接</strong>。看到连接正常就可以继续；如果失败，回到 Zotero 的 <strong>编辑 → 设置 → WPS</strong> 点击 <strong>刷新状态</strong>，必要时重新安装加载项并完全重启 WPS。</p>
+    </div>
+    <div class="post-note">若功能区分组不是「引文 / 笔记 / 工具」，说明你用的是 EndNote 或 Zotero 风格布局，按钮名字略有差别，但功能一样；可在设置里切回「当前」布局并重启 WPS。</div>
+
+    <h2 id="insert">3. 插入第一条引文</h2>
+    <div class="post-step">
+      <h3>步骤 1：定位光标</h3>
+      <p>在正文里点一下要放引文的位置，例如句末括号内或作者名后面。</p>
+    </div>
+    <div class="post-step">
+      <h3>步骤 2：打开引文选择器</h3>
+      <p>切到 <strong>Zotero WPS</strong> 标签 → 点 <strong>插入/编辑引文</strong>（<code>Add/Edit Citation</code>，keytip <code>C</code>）。Zotero 会被自动拉到前台，并弹出它原生的选择器。</p>
+    </div>
+    <div class="post-step">
+      <h3>步骤 3：搜索并选中文献</h3>
+      <p>在搜索框里输入作者、标题、年份、DOI 或关键词，选中条目后点 <strong>确定 / OK</strong>（或回车）。需要一次引用多篇时，按住 <code>Ctrl</code>（macOS 为 <code>Cmd</code>）多选。</p>
+    </div>
+    <div class="post-step">
+      <h3>步骤 4：确认插入结果</h3>
+      <p>回到 WPS，光标处会出现格式化引文，例如 <code>(Chen 等, 2021)</code> 或 <code>(Chen et al., 2021)</code>。具体形状由 Zotero 的 CSL 样式和文献语言决定。</p>
+    </div>
+    <figure class="post-figure">
+      <img src="../assets/posts/wps-start.png" alt="WPS 文字功能区，Zotero 标签中的引文按钮" loading="lazy">
+      <figcaption>WPS 真实截图；抓取时功能区标签名仍是旧版「Zotero」，0.2.13 中对应标签为「Zotero WPS」，按钮功能一致。</figcaption>
+    </figure>
+    <figure class="post-figure">
+      <img src="../assets/posts/wps-citation.png" alt="WPS 中插入引文后的文档界面" loading="lazy">
+      <figcaption>插入引文后的文档；再次点击这条引文可以回到 Zotero 编辑器修改。</figcaption>
+    </figure>
+
+    <h2 id="edit">4. 加页码、前缀与多文献</h2>
+    <p>本插件不另造引文编辑器，而是直接复用 Zotero 原生的引文编辑器。把光标放到已插入的引文上，再点一次 <strong>插入/编辑引文</strong>，就能改：</p>
+    <table>
+      <thead><tr><th>想改什么</th><th>在 Zotero 编辑器里</th><th>示例</th></tr></thead>
+      <tbody>
+        <tr><td>页码 / Locator</td><td>该条文献的 locator 输入框</td><td><code>42</code>、<code>42-45</code></td></tr>
+        <tr><td>前缀 / 后缀</td><td>Prefix / Suffix</td><td><code>参见 </code>、<code>, 强调</code></td></tr>
+        <tr><td>抑制作者</td><td>Suppress author</td><td>只显示 <code>(2021)</code></td></tr>
+        <tr><td>多篇合并</td><td>选择器里多选</td><td><code>(A 2020; B 2021)</code></td></tr>
+      </tbody>
+    </table>
+    <div class="post-warning">页码只影响这一次引用，不会改 Zotero 文献库里的条目。要改作者、年份、标题，请到 Zotero 主窗口修改，然后回 WPS 点<strong>刷新</strong>。</div>
+
+    <h2 id="bibliography">5. 生成参考文献表</h2>
+    <div class="post-step">
+      <h3>步骤 1：光标放到文末</h3>
+      <p>参考文献通常放在文章末尾；也可以放到你希望的任何位置。</p>
+    </div>
+    <div class="post-step">
+      <h3>步骤 2：插入 / 编辑参考文献</h3>
+      <p>点 <strong>插入/编辑参考文献</strong>（<code>Add/Edit Bibliography</code>，keytip <code>B</code>）。Zotero 会自动收录文档中<strong>实际引用过</strong>的文献；没引用的不会出现在表里。</p>
+    </div>
+    <figure class="post-figure">
+      <img src="../assets/posts/wps-after.png" alt="WPS 文档中插入引文与参考文献后的效果" loading="lazy">
+      <figcaption>引文和参考文献都由 Zotero 按当前样式生成，不需要手工排版编号。</figcaption>
+    </figure>
+
+    <h2 id="style">6. 换样式与刷新文档</h2>
+    <p>点 <strong>文档设置</strong>（<code>Document Preferences</code>，keytip <code>P</code>）可以选 CSL 样式，如 APA、MLA、Chicago、GB/T 7714、Vancouver；还能设置文献语言（影响 <code>et al.</code> 与 <code>等</code>）。设置按文档保存，换样式不会丢引用关系。</p>
+    <p>改完样式、语言或 Zotero 文献条目后，回到 WPS 点 <strong>刷新</strong>（keytip <code>R</code>）：它会重新取数并重建全文引文与参考文献表。刷新是幂等的，可以放心多点几次；大改之前仍建议先存档。</p>
+
+    <h2 id="faq">7. 常见问题</h2>
+    <h3>没有「Zotero WPS」标签？</h3>
+    <p>先完全退出 WPS（包括托盘进程），到 Zotero <strong>设置 → WPS</strong> 点 <strong>安装 / 修复 WPS 加载项</strong>，看到成功提示后重新打开 WPS。仍不显示时检查 WPS 的加载项信任提示，点「确定」允许加载。</p>
+    <h3>提示无法连接 Zotero？</h3>
+    <p>确认 Zotero 正在运行；在 Zotero 设置页点 <strong>刷新状态</strong>，再到 WPS 里点 <strong>检查连接</strong>。端口被占用时插件会自动扫描 23119–23131，不需要手动改端口。</p>
+    <h3>参考文献里少了某条文献？</h3>
+    <p>参考文献只收录文档中已引用的条目。先确认那条文献的引文确实插进文档了，再点 <strong>刷新</strong>。</p>
+    <h3>更新到 0.2.13 后要做什么？</h3>
+    <p>重启 Zotero，在设置页点 <strong>刷新状态 → 安装 / 修复 WPS 加载项</strong>，然后完全退出并重新打开 WPS。文档里的引文不需要迁移。详细步骤见 <a href="zotero-wps-install-guide.html#upgrade">升级说明</a>。</p>
+
+    <div class="post-cta">
+      <h2>还没有装插件？</h2>
+      <p>免费、开源（AGPL-3.0-or-later）、无广告、无付费墙。Windows / macOS / Linux 均可使用。</p>
+      <a class="post-button" data-download="xpi" href="/downloads/zotero-wps-bridge-latest.xpi">下载 Zotero 插件（.xpi）</a>
+      <a class="post-button post-button-secondary" href="zotero-wps-install-guide.html">看完整安装教程</a>
+    </div>
+
+    <section class="post-related">
+      <h2>相关文章</h2>
+      <ul>
+        <li><a href="zotero-wps-install-guide.html">Zotero WPS Bridge 安装教程：从下载到插入第一条引文</a></li>
+        <li><a href="../#faq">官网常见问题</a></li>
+        <li><a href="../#community">交流与反馈（QQ 群 / 邮箱）</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="post-footer">
+    <a href="../">返回官网首页</a>
+    <a href="en/zotero-wps-citation-guide.html">English version</a>
+    <a href="../#download">下载</a>
+    <a data-link="repo" href="https://gitee.com/ckern/zotero-wps-bridge">Gitee 主仓库</a>
+    <p>© 2026 Zotero WPS Bridge contributors · AGPL-3.0-or-later。Zotero 与 WPS 分别为其所有者商标，本项目与其无官方隶属关系。</p>
+  </footer>
+</div>
+
+<button class="back-to-top" type="button" data-back-to-top aria-label="回到顶部" title="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+</button>
+</body>
+</html>
