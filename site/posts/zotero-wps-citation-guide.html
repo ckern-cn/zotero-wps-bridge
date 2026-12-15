@@ -133,6 +133,14 @@
       <h3>步骤 2：在 WPS 里检查连接</h3>
       <p>打开 <code>.docx</code>，切到 <strong>Zotero WPS</strong> 标签 → 点 <strong>检查连接</strong>。看到连接正常就可以继续；如果失败，回到 Zotero 的 <strong>编辑 → 设置 → WPS</strong> 点击 <strong>刷新状态</strong>，必要时重新安装加载项并完全重启 WPS。</p>
     </div>
+    <figure class="post-figure">
+      <img src="../assets/posts/citation-step-ribbon-buttons.png" alt="WPS 中 Zotero WPS 功能区，红圈标注检查连接、插入/编辑引文、参考文献、文档设置、刷新按钮" loading="lazy">
+      <figcaption>红圈处：后面会用到的按钮——「Zotero WPS」标签、「检查连接」、「插入/编辑引文」、「插入/编辑参考文献」、「文档设置」与「刷新」。</figcaption>
+    </figure>
+    <figure class="post-figure">
+      <img src="../assets/posts/install-step-check-connection.png" alt="检查连接结果框，红圈标注关闭按钮" loading="lazy">
+      <figcaption>红圈处：「检查连接」弹出的结果框，显示 Zotero 10.0.10、桥接 0.2.13、端口 23119 与令牌状态。</figcaption>
+    </figure>
     <div class="post-note">若功能区分组不是「引文 / 笔记 / 工具」，说明你用的是 EndNote 或 Zotero 风格布局，按钮名字略有差别，但功能一样；可在设置里切回「当前」布局并重启 WPS。</div>
 
     <h2 id="insert">3. 插入第一条引文</h2>
@@ -153,12 +161,12 @@
       <p>回到 WPS，光标处会出现格式化引文，例如 <code>(Chen 等, 2021)</code> 或 <code>(Chen et al., 2021)</code>。具体形状由 Zotero 的 CSL 样式和文献语言决定。</p>
     </div>
     <figure class="post-figure">
-      <img src="../assets/posts/citation-picker-0213.png" alt="Zotero 原生引文选择器，搜索框与文献列表" loading="lazy">
-      <figcaption>0.2.13 真机截图：Zotero 原生选择器，按作者 / 标题 / 年份搜索，支持多选。</figcaption>
+      <img src="../assets/posts/citation-step-picker.png" alt="Zotero 引文选择器，红圈标注搜索框与确定按钮" loading="lazy">
+      <figcaption>红圈处：搜索框（输入作者 / 标题 / 年份 / DOI）与右上角的确定按钮；按住 Ctrl / Cmd 可多选。</figcaption>
     </figure>
     <figure class="post-figure">
-      <img src="../assets/posts/wps-ribbon-citation-0213.png" alt="WPS 文字中 Zotero WPS 功能区与已插入的引文" loading="lazy">
-      <figcaption>0.2.13 真机截图：功能区标签为「Zotero WPS」，正文中已出现格式化引文。</figcaption>
+      <img src="../assets/posts/citation-step-inserted.png" alt="WPS 功能区与正文引文，红圈标注标签、插入按钮与引文位置" loading="lazy">
+      <figcaption>红圈处：「Zotero WPS」标签、「插入/编辑引文」按钮，以及正文中刚插入的格式化引文。</figcaption>
     </figure>
 
     <h2 id="edit">4. 加页码、前缀与多文献</h2>
@@ -173,8 +181,8 @@
       </tbody>
     </table>
     <figure class="post-figure">
-      <img src="../assets/posts/citation-editor-0213.png" alt="Zotero 引文编辑器，显示已选条目与文献列表" loading="lazy">
-      <figcaption>再次点击引文后回到 Zotero 原生引文编辑器；右上角的确定按钮保存本次修改。</figcaption>
+      <img src="../assets/posts/citation-step-editor.png" alt="Zotero 引文编辑器，红圈标注已选条目与确定按钮" loading="lazy">
+      <figcaption>红圈处：左上是本次引用的条目（Zubrod 等, 2019），右上是确定按钮；页码、前缀等字段在选中条目后编辑。</figcaption>
     </figure>
     <div class="post-warning">页码只影响这一次引用，不会改 Zotero 文献库里的条目。要改作者、年份、标题，请到 Zotero 主窗口修改，然后回 WPS 点<strong>刷新</strong>。</div>
 
@@ -188,15 +196,15 @@
       <p>点 <strong>插入/编辑参考文献</strong>（<code>Add/Edit Bibliography</code>，keytip <code>B</code>）。Zotero 会自动收录文档中<strong>实际引用过</strong>的文献；没引用的不会出现在表里。</p>
     </div>
     <figure class="post-figure">
-      <img src="../assets/posts/wps-bibliography-0213.png" alt="WPS 文档中插入引文与参考文献后的效果" loading="lazy">
-      <figcaption>0.2.13 真机截图：引文与参考文献均由 Zotero 按当前样式生成，无需手工排版编号。</figcaption>
+      <img src="../assets/posts/citation-step-bibliography.png" alt="WPS 文档中引文与参考文献，红圈标注生成的内容" loading="lazy">
+      <figcaption>红圈处：正文中已插入的引文与文末自动生成的参考文献表，均由 Zotero 按当前样式排版。</figcaption>
     </figure>
 
     <h2 id="style">6. 换样式与刷新文档</h2>
     <p>点 <strong>文档设置</strong>（<code>Document Preferences</code>，keytip <code>P</code>）可以选 CSL 样式，如 APA、MLA、Chicago、GB/T 7714、Vancouver；还能设置文献语言（影响 <code>et al.</code> 与 <code>等</code>）。设置按文档保存，换样式不会丢引用关系。</p>
     <figure class="post-figure">
-      <img src="../assets/posts/document-preferences-0213.png" alt="Zotero 文档首选项，可选择 CSL 样式与语言" loading="lazy">
-      <figcaption>0.2.13 真机截图：文档首选项由 Zotero 原生提供，按文档保存。</figcaption>
+      <img src="../assets/posts/citation-step-docprefs.png" alt="Zotero 文档首选项，红圈标注样式列表与 OK 按钮" loading="lazy">
+      <figcaption>红圈处：CSL 样式列表（APA / Chicago / GB-T 7714 等）与 OK 按钮；改完样式记得回 WPS 点「刷新」。</figcaption>
     </figure>
     <p>改完样式、语言或 Zotero 文献条目后，回到 WPS 点 <strong>刷新</strong>（keytip <code>R</code>）：它会重新取数并重建全文引文与参考文献表。刷新是幂等的，可以放心多点几次；大改之前仍建议先存档。</p>
 
