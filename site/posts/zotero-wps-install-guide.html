@@ -14,7 +14,7 @@
 <meta property="og:type" content="article">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:site_name" content="Zotero WPS Bridge">
-<meta property="og:title" content="Zotero WPS Bridge 安装教程：下载、安装与首次配置">
+<meta property="og:title" content="Zotero WPS Bridge 安装教程：从下载到插入第一条引文">
 <meta property="og:description" content="免费开源的 Zotero × WPS 引文桥接插件安装教程，含从 0.2.12 升级到 0.2.13 的步骤。">
 <meta property="og:url" content="https://zw.ckern.cn/posts/zotero-wps-install-guide.html">
 <meta property="og:image" content="https://zw.ckern.cn/assets/og-image.png">
@@ -50,6 +50,17 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://zw.ckern.cn/" },
+    { "@type": "ListItem", "position": 2, "name": "教程", "item": "https://zw.ckern.cn/" },
+    { "@type": "ListItem", "position": 3, "name": "安装与配置", "item": "https://zw.ckern.cn/posts/zotero-wps-install-guide.html" }
+  ]
+}
+</script>
 </head>
 <body>
 <span id="top" class="top-anchor" aria-hidden="true"></span>
@@ -71,7 +82,7 @@
     </button>
     <nav class="site-nav" id="site-nav" aria-label="主导航">
       <a href="../">首页</a>
-      <a href="zotero-wps-install-guide.html">安装教程</a>
+      <a href="zotero-wps-install-guide.html" aria-current="page">安装教程</a>
       <a href="zotero-wps-citation-guide.html">引文教程</a>
       <a href="../#install">安装</a>
       <a href="../#faq">常见问题</a>
@@ -156,9 +167,9 @@
     </figure>
 
     <h2 id="wps">第 3 步：安装 WPS 加载项</h2>
-    <p>打开 <strong>Zotero → 编辑 → 设置 → WPS</strong>（或从「工具 → 插件 → Zotero WPS Bridge → 设置」进入）。这是插件的中文设置页：</p>
+    <p>打开 <strong>编辑 → 设置 → WPS</strong>（macOS 为「Zotero → 设置 → WPS」；也可从「工具 → 插件 → Zotero WPS Bridge → 设置」进入）。这是插件的中文设置页：</p>
     <figure class="post-figure">
-      <img src="../assets/posts/zotero-settings-0213.png" alt="Zotero 设置中的 WPS 页面，显示已安装 0.2.13" loading="lazy">
+      <img src="../assets/posts/zotero-settings-0213.png" alt="Zotero 设置中的 WPS 页面，显示已安装 0.2.13" loading="eager" fetchpriority="high">
       <figcaption>0.2.13 真机截图：状态显示「已安装 0.2.13，可以使用」，下方是安装/修复、刷新状态与布局设置。</figcaption>
     </figure>
     <div class="post-step">
@@ -221,7 +232,7 @@
     <ol>
       <li>让 Zotero 自动检查更新；或打开 <strong>工具 → 插件 → 齿轮 → 检查更新</strong>（<code>Check for Updates</code>），更新到 <strong>0.2.13</strong>。</li>
       <li><strong>完全退出并重启 Zotero</strong>。</li>
-      <li>打开 <strong>编辑 → 设置 → WPS</strong>，点 <strong>刷新状态</strong>，确认显示「已安装 0.2.13」。</li>
+      <li>打开 <strong>编辑 → 设置 → WPS</strong>（macOS 为「Zotero → 设置 → WPS」），点 <strong>刷新状态</strong>，确认显示「已安装 0.2.13」。</li>
       <li>点 <strong>安装 / 修复 WPS 加载项</strong>，让 WPS 侧同步到新版本。</li>
       <li><strong>完全退出 WPS 文字再重新打开</strong>，确认能看到「Zotero WPS」标签。</li>
     </ol>
@@ -236,6 +247,8 @@
     <p>先完全退出 WPS；回 Zotero 设置页点 <strong>安装 / 修复 WPS 加载项</strong>，看到成功提示后重开 WPS。若 WPS 提示加载项被修改，选择继续加载；仍不显示时检查 <code>jsaddons</code> 目录权限。</p>
     <h3>提示无法连接 Zotero</h3>
     <p>确认 Zotero 在运行；在设置页点 <strong>刷新状态</strong>，必要时点 <strong>重置访问令牌</strong> 后重新安装加载项并重启 WPS。插件会自动扫描 23119–23131 端口。</p>
+    <h3>Zotero 插件本身装不上</h3>
+    <p>先确认 Zotero 是 7.0 或更新版本；若提示版本不兼容，请升级 Zotero。再确认下载的是完整的 <code>.xpi</code>（可用校验和核对），必要时重新下载后从文件安装。</p>
     <h3>XPI 安装时被系统拦截</h3>
     <p>浏览器或系统可能提示「文件可能有害」，选择保留 / 继续；也可改用官网提供的校验和 <code>SHA256SUMS.txt</code> 核对文件完整性后再安装。</p>
     <h3>需要人工协助</h3>

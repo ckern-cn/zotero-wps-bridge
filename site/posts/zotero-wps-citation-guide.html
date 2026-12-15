@@ -51,6 +51,17 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://zw.ckern.cn/" },
+    { "@type": "ListItem", "position": 2, "name": "教程", "item": "https://zw.ckern.cn/" },
+    { "@type": "ListItem", "position": 3, "name": "引文与参考文献", "item": "https://zw.ckern.cn/posts/zotero-wps-citation-guide.html" }
+  ]
+}
+</script>
 </head>
 <body>
 <span id="top" class="top-anchor" aria-hidden="true"></span>
@@ -74,7 +85,7 @@
       <a href="../">首页</a>
       <a href="../#install">安装</a>
       <a href="zotero-wps-install-guide.html">安装教程</a>
-      <a href="zotero-wps-citation-guide.html">引文教程</a>
+      <a href="zotero-wps-citation-guide.html" aria-current="page">引文教程</a>
       <a href="../#faq">常见问题</a>
       <a href="../#download">下载</a>
       <a class="lang-link" href="en/zotero-wps-citation-guide.html" hreflang="en">EN</a>
@@ -120,7 +131,7 @@
       <li>WPS 文字打开了一个 <code>.docx</code> 文档。第一次试建议先用副本，动手前 <code>Ctrl+S</code> 备份。</li>
     </ul>
     <figure class="post-figure">
-      <img src="../assets/posts/zotero-main-0213.png" alt="Zotero 7 主界面，左侧为文献库，右侧为条目信息" loading="lazy">
+      <img src="../assets/posts/zotero-main-0213.png" alt="Zotero 7 主界面，左侧为文献库，右侧为条目信息" loading="eager" fetchpriority="high">
       <figcaption>Zotero 7 + Zotero WPS Bridge 0.2.13 真机截图。先在文献库里准备好条目，WPS 只负责插入和显示。</figcaption>
     </figure>
 
@@ -131,7 +142,7 @@
     </div>
     <div class="post-step">
       <h3>步骤 2：在 WPS 里检查连接</h3>
-      <p>打开 <code>.docx</code>，切到 <strong>Zotero WPS</strong> 标签 → 点 <strong>检查连接</strong>。看到连接正常就可以继续；如果失败，回到 Zotero 的 <strong>编辑 → 设置 → WPS</strong> 点击 <strong>刷新状态</strong>，必要时重新安装加载项并完全重启 WPS。</p>
+      <p>打开 <code>.docx</code>，切到 <strong>Zotero WPS</strong> 标签 → 点 <strong>检查连接</strong>。看到连接正常就可以继续；如果失败，回到 Zotero 的 <strong>编辑 → 设置 → WPS</strong>（macOS 为「Zotero → 设置 → WPS」）点击 <strong>刷新状态</strong>，必要时重新安装加载项并完全重启 WPS。</p>
     </div>
     <figure class="post-figure">
       <img src="../assets/posts/citation-step-ribbon-buttons.png" alt="WPS 中 Zotero WPS 功能区，红圈标注检查连接、插入/编辑引文、参考文献、文档设置、刷新按钮" loading="lazy">
@@ -172,7 +183,7 @@
     <h2 id="edit">4. 加页码、前缀与多文献</h2>
     <p>本插件不另造引文编辑器，而是直接复用 Zotero 原生的引文编辑器。把光标放到已插入的引文上，再点一次 <strong>插入/编辑引文</strong>，就能改：</p>
     <table>
-      <thead><tr><th>想改什么</th><th>在 Zotero 编辑器里</th><th>示例</th></tr></thead>
+      <thead><tr><th scope="col">想改什么</th><th scope="col">在 Zotero 编辑器里</th><th scope="col">示例</th></tr></thead>
       <tbody>
         <tr><td>页码 / Locator</td><td>该条文献的 locator 输入框</td><td><code>42</code>、<code>42-45</code></td></tr>
         <tr><td>前缀 / 后缀</td><td>Prefix / Suffix</td><td><code>参见 </code>、<code>, 强调</code></td></tr>
