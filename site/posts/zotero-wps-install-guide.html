@@ -181,6 +181,10 @@
       <h3>3. 确认状态</h3>
       <p>点 <strong>刷新状态</strong>，页面应显示「已安装 <span data-version>0.2.13</span>，可以使用」以及安装目录。</p>
     </div>
+    <figure class="post-figure">
+      <img src="../assets/posts/install-step-refresh-diagnostics.png" alt="Zotero 设置 WPS 页面，红圈标注刷新状态与复制诊断信息" loading="lazy">
+      <figcaption>红圈处：「刷新状态」用于重新检测安装状态；「复制诊断信息」可在报障时快速提供环境详情。</figcaption>
+    </figure>
     <p>加载项通常装在：</p>
     <ul>
       <li>Windows：<code>%APPDATA%\kingsoft\wps\jsaddons</code></li>
@@ -204,6 +208,10 @@
     </div>
     <div class="post-note"><strong>安装成功的三个标志：</strong>① Zotero 设置页显示「已安装 <span data-version>0.2.13</span>，可以使用」；② WPS 功能区出现「Zotero WPS」标签；③ 点「检查连接」显示连接正常。三项都满足即可开始写论文。</div>
     <figure class="post-figure">
+      <img src="../assets/posts/install-step-check-connection.png" alt="WPS 检查连接结果，红圈标注关闭按钮，显示 Zotero 10.0.10 与桥接 0.2.13" loading="lazy">
+      <figcaption>红圈处：「检查连接」弹出的结果框，显示 Zotero 版本、桥接版本、端口和令牌状态；确认无误后点「关闭」。</figcaption>
+    </figure>
+    <figure class="post-figure">
       <img src="../assets/posts/install-step-wps-ribbon.png" alt="WPS 功能区，红圈标注 Zotero WPS 标签与插入/编辑引文按钮" loading="lazy">
       <figcaption>红圈处：功能区标签「Zotero WPS」以及「插入/编辑引文」按钮。看到它们即可开始写引文。</figcaption>
     </figure>
@@ -211,12 +219,16 @@
     <h2 id="upgrade">从 0.2.12 升级到 0.2.13</h2>
     <p>0.2.13 修复了 Zotero 10 下跨域请求头的问题。已装 0.2.12 的用户按下面步骤更新：</p>
     <ol>
-      <li>让 Zotero 自动检查更新；或打开 <strong>工具 → 插件 → 齿轮 → 检查更新</strong>，更新到 <strong>0.2.13</strong>。</li>
+      <li>让 Zotero 自动检查更新；或打开 <strong>工具 → 插件 → 齿轮 → 检查更新</strong>（<code>Check for Updates</code>），更新到 <strong>0.2.13</strong>。</li>
       <li><strong>完全退出并重启 Zotero</strong>。</li>
       <li>打开 <strong>编辑 → 设置 → WPS</strong>，点 <strong>刷新状态</strong>，确认显示「已安装 0.2.13」。</li>
       <li>点 <strong>安装 / 修复 WPS 加载项</strong>，让 WPS 侧同步到新版本。</li>
       <li><strong>完全退出 WPS 文字再重新打开</strong>，确认能看到「Zotero WPS」标签。</li>
     </ol>
+    <figure class="post-figure">
+      <img src="../assets/posts/install-step-check-updates.png" alt="插件管理器齿轮菜单，红圈标注检查更新项" loading="lazy">
+      <figcaption>红圈处：齿轮菜单里的「Check for Updates / 检查更新」，用于手动触发更新检查。</figcaption>
+    </figure>
     <div class="post-note">文档中的引文和参考文献不需要迁移，更新不会改动已有内容。若自动更新没反应，可从官网手动下载 0.2.13 的 XPI，用「从文件安装插件」覆盖安装。</div>
 
     <h2 id="troubleshoot">装不上怎么办</h2>
