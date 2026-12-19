@@ -229,7 +229,7 @@ function loadPlugin(fsMock) {
 
 function setupExistingInstall(fsMock) {
     const dir = '/wps';
-    const target = dir + '/zotero-wps_0.2.13';
+    const target = dir + '/zotero-wps_0.3.0';
     fsMock.IOUtils.makeDirectory(target, { createAncestors: true });
     fsMock.files.set(target + '/a.txt', Buffer.from('old'));
     fsMock.dirs.add(target + '/js');
@@ -304,7 +304,7 @@ test('installer rolls back directory and registry files on registry failure', as
     assert.equal(fsMock.files.get(target + '/a.txt').toString(), 'new');
     assert.deepEqual(transientEntries(fsMock), []);
     assert.match(fsMock.files.get(dir + '/publish.xml').toString(),
-        /zotero-wps_0\.2\.13/);
+        /zotero-wps_0\.3\.0/);
     assert.match(fsMock.files.get(dir + '/authwebsite.xml').toString(),
         /name="zotero-wps"/);
 });

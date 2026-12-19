@@ -279,6 +279,24 @@
         });
     }
 
+    /* Track direct download clicks in ATS. Fired on click only, so loading
+     * the page never creates an extra download record. */
+    document.addEventListener('click', function (event) {
+        const target = event.target;
+        const anchor = target && target.closest
+            ? target.closest('a[href*="/downloads/"]')
+            : null;
+        if (!anchor || !anchor.href) {
+            return;
+        }
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://ats.ckern.cn/rv.js/298511030001733'
+            + '?dl=' + encodeURIComponent(anchor.href.split(/[?#]/)[0])
+            + '&src=' + encodeURIComponent(window.location.href);
+        document.head.appendChild(script);
+    }, true);
+
     /* Footer year */
     for (const element of $$('[data-year]')) {
         element.textContent = String(new Date().getFullYear());
