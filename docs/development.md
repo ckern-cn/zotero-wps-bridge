@@ -5,7 +5,7 @@
 ## 环境
 
 - Node.js 18+
-- Zotero 7+（本项目在 Zotero 10.0.8 上验证）
+- Zotero 7+（本项目在 Zotero 10.0.11 上验证）
 - WPS Office 12+（本项目在 WPS 12.1.2 Linux 版上验证）
 - Linux / Windows / macOS
 
@@ -98,6 +98,10 @@ npm test
 - JSON 文档数据编码
 - 长文档属性分段
 - 随机 ID
+- 真实 `.docx` 回归语料（`tests/fixtures/`）：拆分域代码、脚注/尾注、临时域、旧版文档数据、导出传输文档
+- 异步关闭等待在途任务、事务代际隔离与安全补丁恢复
+- 幂等端点的有界重试、端口缓存失效与 403/503/504/超时/连接错误分类
+- 安装/更新失败时回滚旧版加载项与注册表文件
 - 三语言词条完整性、语言代码归一化与参数插值
 - 三套 Ribbon 的按钮/分组 ID、文案、图标与 `ribbonKeys` 一致性
 - 设置页翻译键、元素 ID、语言/布局选项与危险操作确认
@@ -105,7 +109,17 @@ npm test
 - 文档中的相对链接与当前版本号
 - 静态官网的域名、下载挂钩、资源引用和更新地址检查
 
-人工 GUI 回归请使用 [`gui-test-checklist.md`](gui-test-checklist.md)。当前阶段不配置 CI/自动发布流程。
+真实 Zotero 运行时回归（使用临时 profile/data 目录启动隔离实例，验证 HTTP 端点、CORS、令牌、心跳和关闭清理，需要本机安装 Zotero）：
+
+```bash
+npm run test:runtime
+# 或指定 Zotero 可执行文件
+ZOTERO_BIN=/opt/zotero/zotero-bin npm run test:runtime
+```
+
+`test:runtime` 会先构建插件到临时目录，再以 `--profile <临时目录> --new-instance` 启动 Zotero；测试完成后自动清理临时文件，失败时会保留调试目录和 Zotero 日志尾部。该测试默认使用 Linux 显示环境；无桌面环境时可配合 Xvfb/Xephyr 运行。
+
+人工 GUI 回归请使用 [`gui-test-checklist.md`](gui-test-checklist.md)。Gitee 仍是主仓库；GitHub 只读镜像仓库中的 `.github/workflows/release.yml` 会在推送 `v*` 标签时构建并发布 GitHub Release 资产（供 Zotero 社区收录和镜像下载）。不要把官网更新源改成 GitHub。
 
 端到端验证建议：
 

@@ -120,3 +120,20 @@ Zotero 的 `outputFormat` 为 `html`，因此 `Field.setText` 收到的是 HTML�
 WPS 的 JS API 对象生命周期不可靠，且引文对话框打开期间用户仍可能切换文档。同步 XHR 会让 WPS 的加载项页面在整个事务期间保持阻塞，避免用户在事务中途编辑文档导致域索引失效。
 
 代价是事务期间 WPS 界面无响应。如果长时间无响应，可以在 Zotero 设置中使用“强制重置卡住的事务”，然后重启 WPS。
+
+## 重试、端口与错误分类
+
+WPS 加载项只在幂等端点上做有界自动重试（`/wps/ping`、`/wps/status`、`/wps/heartbeat`、`/wps/layout`、`/wps/reset`，最多 3 次）。`/wps/execCommand` 与 `/wps/respond` 属于事务请求，不会在原端口上盲目重放；只有确认 Zotero 已迁移到另一个可用端口时才允许重试一次。
+
+端口探测失败会立即清空缓存的端口；配置端口和 `23119`–`23131` 都不可达时，`ensureBridgePort()` 返回 `0`，错误会按连接失败处理。响应按以下类型分类：
+
+| 情况 | 分类 | WPS 侧提示 |
+| --- | --- | --- |
+| 连接被拒绝/状态码 0 | `connection` | 无法连接 Zotero |
+| 请求超时（`TimeoutError`） | `timeout` | Zotero 响应超时 |
+| HTTP 403 | `invalid-token` | 访问令牌无效 |
+| HTTP 503 | `busy` | 另一个文档的事务正在处理 |
+| HTTP 504 | `transaction-reset` | 事务被重置或超时，请重试 |
+| 其他非 200 | `http-error` / `conflict` | 显示状态码与响应文本 |
+
+Zotero 插件关闭时会等待在途安装、状态查询、布局切换等任务结束（最长 5 秒），再恢复被包装的 Zotero 方法、注销端点和设置页；升级或安装失败时会恢复旧加载项目录和三个注册表文件，避免留下半安装状态。

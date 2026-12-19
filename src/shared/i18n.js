@@ -93,6 +93,7 @@
             'wps.alert.appMissing': 'Unable to get the WPS Writer application object.',
             'wps.alert.noDocument': 'Please open a WPS Writer document first.',
             'wps.alert.network': 'Cannot connect to Zotero.\n\nCheck these items:\n• Zotero is running.\n• “Zotero WPS Bridge” is enabled in Zotero → Plugins.\n• In Zotero → Settings → WPS, click “Install / Repair WPS Add-in”.\n• Restart WPS Writer after the repair.\n\nThen click “Check Connection” again.',
+            'wps.alert.timeout': 'Zotero did not respond in time.\n\nCheck that Zotero is not busy, then click “Check Connection” and try again.',
             'wps.alert.cannotConnect': 'Cannot connect to Zotero.\n\n1. Start Zotero.\n2. Enable “Zotero WPS Bridge” in Zotero → Plugins.\n3. In Zotero → Settings → WPS, click “Install / Repair WPS Add-in”.\n4. Restart WPS Writer.\n\nThen try again.',
             'wps.alert.unlinkNeedsZotero': 'Unlinking citations requires Zotero.\n\nStart Zotero and make sure “Zotero WPS Bridge” is enabled, then click “Check Connection”.\n\nThe document will not be changed.',
             'wps.alert.unlinkNoToken': 'The WPS add-in has no access token.\n\nIn Zotero → Settings → WPS, click “Install / Repair WPS Add-in”, then restart WPS Writer.\n\nThe document will not be changed.',
@@ -114,6 +115,7 @@
 
             'wps.error.busyOtherDoc': 'Zotero is processing a citation transaction for another document. Finish or cancel it in Zotero first.',
             'wps.error.invalidToken': 'The access token is invalid.\n\nIn Zotero → Settings → WPS, click “Install / Repair WPS Add-in”, then restart WPS Writer.',
+            'wps.error.transactionReset': 'The Zotero citation transaction was reset or timed out. Please try the operation again.',
             'wps.error.http': 'Zotero returned an error (HTTP {status}): {text}',
             'wps.error.unexpectedEnd': 'The Zotero transaction ended unexpectedly.',
             'wps.error.unsupportedCommand': 'Zotero requested an unsupported WPS command: {command}',
@@ -274,6 +276,7 @@
             'wps.alert.appMissing': '无法获取 WPS 文字应用程序对象。',
             'wps.alert.noDocument': '请先打开一个 WPS 文字文档。',
             'wps.alert.network': '无法连接 Zotero。\n\n请检查：\n• Zotero 正在运行；\n• “Zotero WPS Bridge” 插件已在 Zotero → 插件 中启用；\n• 已在 Zotero → 设置 → WPS 中点击“安装 / 修复 WPS 加载项”；\n• 修复后已重启 WPS 文字。\n\n然后再次点击“检查连接”。',
+            'wps.alert.timeout': 'Zotero 响应超时。\n\n请确认 Zotero 未处于忙碌状态，然后点击“检查连接”并重试。',
             'wps.alert.cannotConnect': '无法连接 Zotero。\n\n1. 启动 Zotero；\n2. 在 Zotero → 插件 中启用“Zotero WPS Bridge”；\n3. 在 Zotero → 设置 → WPS 中点击“安装 / 修复 WPS 加载项”；\n4. 重启 WPS 文字。\n\n然后重试。',
             'wps.alert.unlinkNeedsZotero': '解除链接需要 Zotero 正在运行并已连接。\n\n请先启动 Zotero，确认“Zotero WPS Bridge”已启用，然后点击“检查连接”。\n\n文档不会被修改。',
             'wps.alert.unlinkNoToken': 'WPS 加载项没有访问令牌。\n\n请在 Zotero → 设置 → WPS 中点击“安装 / 修复 WPS 加载项”，然后重启 WPS 文字。\n\n文档不会被修改。',
@@ -295,6 +298,7 @@
 
             'wps.error.busyOtherDoc': 'Zotero 正在处理另一个文档的引用事务。请先在 Zotero 中完成或取消当前操作。',
             'wps.error.invalidToken': '访问令牌无效。\n\n请在 Zotero → 设置 → WPS 中点击“安装 / 修复 WPS 加载项”，然后重启 WPS 文字。',
+            'wps.error.transactionReset': 'Zotero 引用事务已被重置或超时，请重试当前操作。',
             'wps.error.http': 'Zotero 返回错误（HTTP {status}）：{text}',
             'wps.error.unexpectedEnd': 'Zotero 事务意外结束。',
             'wps.error.unsupportedCommand': 'Zotero 请求了不支持的 WPS 命令：{command}',
@@ -455,6 +459,7 @@
             'wps.alert.appMissing': '無法取得 WPS 文字應用程式物件。',
             'wps.alert.noDocument': '請先開啟一份 WPS 文字文件。',
             'wps.alert.network': '無法連線到 Zotero。\n\n請檢查：\n• Zotero 正在執行；\n• 「Zotero WPS Bridge」增益集已在 Zotero → 增益集 中啟用；\n• 已在 Zotero → 設定 → WPS 中點擊「安裝 / 修復 WPS 增益集」；\n• 修復後已重新啟動 WPS 文字。\n\n然後再次點擊「檢查連線」。',
+            'wps.alert.timeout': 'Zotero 回應逾時。\n\n請確認 Zotero 未處於忙碌狀態，然後點擊「檢查連線」並重試。',
             'wps.alert.cannotConnect': '無法連線到 Zotero。\n\n1. 啟動 Zotero；\n2. 在 Zotero → 增益集 中啟用「Zotero WPS Bridge」；\n3. 在 Zotero → 設定 → WPS 中點擊「安裝 / 修復 WPS 增益集」；\n4. 重新啟動 WPS 文字。\n\n然後重試。',
             'wps.alert.unlinkNeedsZotero': '解除連結需要 Zotero 正在執行並已連線。\n\n請先啟動 Zotero，確認「Zotero WPS Bridge」已啟用，然後點擊「檢查連線」。\n\n文件不會被修改。',
             'wps.alert.unlinkNoToken': 'WPS 增益集沒有存取權杖。\n\n請在 Zotero → 設定 → WPS 中點擊「安裝 / 修復 WPS 增益集」，然後重新啟動 WPS 文字。\n\n文件不會被修改。',
@@ -476,6 +481,7 @@
 
             'wps.error.busyOtherDoc': 'Zotero 正在處理另一份文件的引用交易。請先在 Zotero 中完成或取消目前操作。',
             'wps.error.invalidToken': '存取權杖無效。\n\n請在 Zotero → 設定 → WPS 中點擊「安裝 / 修復 WPS 增益集」，然後重新啟動 WPS 文字。',
+            'wps.error.transactionReset': 'Zotero 引用交易已被重設或逾時，請重試目前操作。',
             'wps.error.http': 'Zotero 傳回錯誤（HTTP {status}）：{text}',
             'wps.error.unexpectedEnd': 'Zotero 交易意外結束。',
             'wps.error.unsupportedCommand': 'Zotero 要求了不支援的 WPS 命令：{command}',

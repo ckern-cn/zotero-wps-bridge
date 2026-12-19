@@ -226,15 +226,98 @@
         return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
 
+    const IDEMPOTENT_PATHS = [
+        '/wps/ping',
+        '/wps/status',
+        '/wps/heartbeat',
+        '/wps/layout',
+        '/wps/reset'
+    ];
+
+    function isIdempotentPath(pathname) {
+        const value = String(pathname || '').split(/[?#]/)[0];
+        return IDEMPOTENT_PATHS.includes(value);
+    }
+
+    function classifyResponse(response) {
+        const status = response && Number(response.status);
+        if (status === 403) {
+            return 'invalid-token';
+        }
+        if (status === 503) {
+            return 'busy';
+        }
+        if (status === 504) {
+            return 'transaction-reset';
+        }
+        if (status === 409) {
+            return 'conflict';
+        }
+        if (status >= 400) {
+            return 'http-error';
+        }
+        return null;
+    }
+
+    function makeTransportError(cause, timedOut) {
+        const error = new Error(t(timedOut ? 'wps.alert.timeout' : 'wps.alert.network'));
+        error.cause = cause;
+        error.isNetworkError = true;
+        error.isTimeout = !!timedOut;
+        error.code = timedOut ? 'timeout' : 'connection';
+        return error;
+    }
+
+    function isTimeoutError(error) {
+        if (!error) {
+            return false;
+        }
+        return error.name === 'TimeoutError'
+            || error.code === 23
+            || /timed?\s*out/i.test(String(error.message || ''));
+    }
+
     /**
      * Simple JSON POST. Synchronous by default because the WPS object model is
      * not safe to drive from multiple event-loop turns while a citation dialog
      * is open.
+     *
+     * options.retries is intentionally opt-in and bounded. Only callers of
+     * idempotent endpoints (ping/status/heartbeat/reset/layout) should use it;
+     * transactional endpoints must never be replayed automatically.
      */
     function postJSON(url, payload, options) {
         options = options || {};
+        const retries = Math.max(0, Math.min(3,
+            Number.isFinite(Number(options.retries)) ? Math.floor(Number(options.retries)) : 0));
+        let attempt = 0;
+        while (true) {
+            try {
+                return postJSONOnce(url, payload, options);
+            }
+            catch (e) {
+                if (e && e.isNetworkError && attempt < retries) {
+                    attempt++;
+                    continue;
+                }
+                throw e;
+            }
+        }
+    }
+
+    function postJSONOnce(url, payload, options) {
         const xhr = new XMLHttpRequest();
+        let timedOut = false;
+        try {
+            if (typeof xhr.addEventListener === 'function') {
+                xhr.addEventListener('timeout', function () { timedOut = true; });
+            }
+        }
+        catch (e) {}
         xhr.open('POST', url, options.async ? true : false);
+        if (options.timeout) {
+            try { xhr.timeout = Number(options.timeout); } catch (e) {}
+        }
         xhr.setRequestHeader('Content-Type', 'application/json');
         if (options.token) {
             xhr.setRequestHeader('X-Zotero-WPS-Token', options.token);
@@ -243,10 +326,10 @@
             xhr.send(JSON.stringify(payload));
         }
         catch (e) {
-            const error = new Error(t('wps.alert.network'));
-            error.cause = e;
-            error.isNetworkError = true;
-            throw error;
+            throw makeTransportError(e, timedOut || isTimeoutError(e));
+        }
+        if (!xhr.status) {
+            throw makeTransportError(null, timedOut);
         }
         let json = null;
         try {
@@ -255,7 +338,16 @@
         catch (e) {
             json = null;
         }
-        return { status: xhr.status, text: xhr.responseText, json: json };
+        const response = {
+            status: xhr.status,
+            text: xhr.responseText,
+            json: json
+        };
+        const errorType = classifyResponse(response);
+        if (errorType) {
+            response.errorType = errorType;
+        }
+        return response;
     }
 
     let cachedPort = 0;
@@ -277,8 +369,13 @@
     function ensureBridgePort(force) {
         const cfg = (typeof window !== 'undefined' && window.ZOTERO_WPS_CONFIG) || {};
         const configured = Number(cfg.port) || 23119;
-        if (!force && cachedPort && probePort(cachedPort)) {
-            return cachedPort;
+        if (!force && cachedPort) {
+            if (probePort(cachedPort)) {
+                return cachedPort;
+            }
+            // Drop a stale cached port immediately so a later request does not
+            // keep trying an address that Zotero no longer listens on.
+            cachedPort = 0;
         }
         if (probePort(configured)) {
             cachedPort = configured;
@@ -295,12 +392,14 @@
                 return port;
             }
         }
-        cachedPort = configured;
-        return configured;
+        cachedPort = 0;
+        return 0;
     }
 
     function getURLBase() {
-        const port = ensureBridgePort();
+        const cfg = (typeof window !== 'undefined' && window.ZOTERO_WPS_CONFIG) || {};
+        const configured = Number(cfg.port) || 23119;
+        const port = ensureBridgePort() || configured;
         return 'http://127.0.0.1:' + port;
     }
 
@@ -387,6 +486,8 @@
         assert,
         sleep,
         postJSON,
+        classifyResponse,
+        isIdempotentPath,
         getURLBase,
         ensureBridgePort,
         getConfig,

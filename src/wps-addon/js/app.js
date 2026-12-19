@@ -50,7 +50,7 @@
             if (e.isNetworkError) {
                 showMessageDialog(
                     U.t('wps.dialog.connectionFailedTitle'),
-                    U.t('wps.alert.network'),
+                    U.t(e.isTimeout ? 'wps.alert.timeout' : 'wps.alert.network'),
                     'error'
                 );
             }
@@ -103,7 +103,7 @@
         catch (e) {
             showMessageDialog(
                 U.t('wps.dialog.connectionFailedTitle'),
-                U.t('wps.alert.cannotConnect'),
+                U.t(e && e.isTimeout ? 'wps.alert.timeout' : 'wps.alert.cannotConnect'),
                 'error'
             );
         }

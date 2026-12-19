@@ -29,21 +29,51 @@
             return this._request(path, payload);
         }
         catch (e) {
-            if (e && e.isNetworkError) {
-                const port = U.ensureBridgePort(true);
-                if (port) {
-                    this.base = 'http://127.0.0.1:' + port;
-                    return this._request(path, payload);
-                }
+            if (!(e && e.isNetworkError)) {
+                throw e;
             }
-            throw e;
+            const previousBase = this.base;
+            const port = U.ensureBridgePort(true);
+            const nextBase = port ? 'http://127.0.0.1:' + port : previousBase;
+            const idempotent = typeof U.isIdempotentPath === 'function'
+                && U.isIdempotentPath(path);
+            // Retry idempotent endpoints once. A non-idempotent transaction
+            // request is only retried when Zotero actually moved to another
+            // port, which proves the original connection was not accepted.
+            if (!idempotent && nextBase === previousBase) {
+                throw e;
+            }
+            this.base = nextBase;
+            return this._request(path, payload);
         }
     };
 
     Client.prototype.ping = function () {
-        this.base = U.getURLBase();
-        const response = U.postJSON(this.base + '/wps/ping', {}, { sync: true });
-        return response;
+        let lastError = null;
+        for (let attempt = 0; attempt <= 2; attempt++) {
+            if (attempt > 0) {
+                const port = U.ensureBridgePort(true);
+                if (port) {
+                    this.base = 'http://127.0.0.1:' + port;
+                }
+            }
+            else {
+                this.base = U.getURLBase();
+            }
+            try {
+                return U.postJSON(this.base + '/wps/ping', {}, {
+                    sync: true,
+                    retries: 0
+                });
+            }
+            catch (e) {
+                lastError = e;
+                if (!(e && e.isNetworkError) || attempt === 2) {
+                    throw e;
+                }
+            }
+        }
+        throw lastError;
     };
 
     Client.prototype.reset = function () {
@@ -84,6 +114,29 @@
         return handler.call(this, args);
     };
 
+    Client.prototype.responseError = function (response) {
+        if (!response) {
+            return this.makeError(U.t('wps.error.unexpectedEnd'), true, 'unexpected-end');
+        }
+        if (response.status === 403) {
+            return this.makeError(U.t('wps.error.invalidToken'), true, 'invalid-token');
+        }
+        if (response.status === 503) {
+            return this.makeError(U.t('wps.error.busyOtherDoc'), true, 'busy');
+        }
+        if (response.status === 504) {
+            return this.makeError(U.t('wps.error.transactionReset'), true,
+                'transaction-reset');
+        }
+        if (response.status !== 200) {
+            return this.makeError(U.t('wps.error.http', {
+                status: response.status,
+                text: response.text || ''
+            }), true, response.errorType === 'conflict' ? 'conflict' : 'http-error');
+        }
+        return null;
+    };
+
     Client.prototype.transact = function (command) {
         let indexStarted = false;
         let txStarted = false;
@@ -94,17 +147,9 @@
                 command: command,
                 docId: this.docId
             });
-            if (response.status === 503) {
-                throw this.makeError(U.t('wps.error.busyOtherDoc'));
-            }
-            if (response.status === 403) {
-                throw this.makeError(U.t('wps.error.invalidToken'));
-            }
-            if (response.status !== 200) {
-                throw this.makeError(U.t('wps.error.http', {
-                    status: response.status,
-                    text: response.text || ''
-                }));
+            const startError = this.responseError(response);
+            if (startError) {
+                throw startError;
             }
             txStarted = true;
 
@@ -125,9 +170,13 @@
                     result = this.errorPayload(e);
                 }
                 response = this.respond(result);
+                const respondError = this.responseError(response);
+                if (respondError) {
+                    throw respondError;
+                }
             }
             if (!this.done) {
-                throw this.makeError(U.t('wps.error.unexpectedEnd'));
+                throw this.makeError(U.t('wps.error.unexpectedEnd'), true, 'unexpected-end');
             }
             return !this.failed;
         }
@@ -135,7 +184,8 @@
             // Only reset a transaction this client actually started. Resetting
             // after a 503 busy response would abort the other document's
             // transaction instead of just reporting the conflict.
-            if (txStarted) {
+            const conflict = e && (e.code === 'busy' || e.code === 'invalid-token');
+            if (txStarted && !conflict) {
                 this.reset();
             }
             throw e;
@@ -148,9 +198,12 @@
         }
     };
 
-    Client.prototype.makeError = function (message, userFacing) {
+    Client.prototype.makeError = function (message, userFacing, code) {
         const error = new Error(message);
         error.userFacing = userFacing !== false;
+        if (code) {
+            error.code = code;
+        }
         return error;
     };
 

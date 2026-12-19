@@ -25,24 +25,36 @@ function shutdown(data, reason) {
     if (reason === APP_SHUTDOWN) {
         return;
     }
-    if (ZoteroWPS) {
-        // Removing the Zotero plugin should not leave an orphaned WPS add-in
-        // behind. Upgrades do not use ADDON_UNINSTALL, so their files remain
-        // available for the new version to update.
-        if (reason === ADDON_UNINSTALL) {
-            try {
-                const result = ZoteroWPS.uninstall();
-                if (result && result.catch) {
-                    result.catch(function (e) { Zotero.logError(e); });
-                }
-            }
-            catch (e) {
-                Zotero.logError(e);
+    if (!ZoteroWPS) {
+        return;
+    }
+    const plugin = ZoteroWPS;
+    // Removing the Zotero plugin should not leave an orphaned WPS add-in
+    // behind. Upgrades do not use ADDON_UNINSTALL, so their files remain
+    // available for the new version to update.
+    let uninstallPromise = Promise.resolve();
+    if (reason === ADDON_UNINSTALL) {
+        try {
+            const result = ZoteroWPS.uninstall();
+            if (result && result.catch) {
+                uninstallPromise = result.catch(function (e) {
+                    Zotero.logError(e);
+                });
             }
         }
-        ZoteroWPS.shutdown();
-        ZoteroWPS = null;
+        catch (e) {
+            Zotero.logError(e);
+        }
     }
+    ZoteroWPS = null;
+    let shutdownResult;
+    try {
+        shutdownResult = plugin.shutdown();
+    }
+    catch (e) {
+        Zotero.logError(e);
+    }
+    return Promise.all([uninstallPromise, Promise.resolve(shutdownResult)]);
 }
 
 function uninstall() {}

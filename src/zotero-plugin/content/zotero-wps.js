@@ -44,6 +44,11 @@ var ZoteroWPS = {
         btnAbout: 'about'
     },
     _origGenerateResponse: null,
+    _patchedGenerateResponse: null,
+    _closed: false,
+    _shutdownPromise: null,
+    _inflight: new Set(),
+    _txId: 0,
     _endpoints: [],
     _txTimer: null,
     _txWatch: null,
@@ -53,9 +58,11 @@ var ZoteroWPS = {
     _pendingSendResponse: null,
     _origSendResponse: undefined,
     _sendResponsePatched: false,
+    _patchedSendResponse: null,
     _origKeepRaised: undefined,
     _keepRaisedApplied: false,
     _origActivate: null,
+    _patchedActivate: null,
     _foregroundApplied: false,
     _installTimer: null,
     _menuTimer: null,
@@ -67,6 +74,10 @@ var ZoteroWPS = {
         this.id = data.id;
         this.version = data.version;
         this.rootURI = data.rootURI;
+        this._closed = false;
+        this._shutdownPromise = null;
+        this._inflight = new Set();
+        this._txId = 0;
         Zotero.ZoteroWPS = this;
 
         this.token = this.getOrCreateToken();
@@ -83,16 +94,16 @@ var ZoteroWPS = {
         this.applyForegroundActivation();
         this.patchServer();
         this.registerEndpoints();
-        this.registerPrefPane().catch(function (e) {
+        this.trackTask(this.registerPrefPane().catch(function (e) {
             Zotero.logError(e);
-        });
+        }));
 
         // Repair/update the WPS side after Zotero has finished starting.
         this._installTimer = setTimeout(function () {
             ZoteroWPS._installTimer = null;
-            ZoteroWPS.ensureInstalled().catch(function (e) {
+            ZoteroWPS.trackTask(ZoteroWPS.ensureInstalled().catch(function (e) {
                 Zotero.logError(e);
-            });
+            }));
         }, 2500);
 
         // When the plugin is enabled from an already running Zotero, the main
@@ -114,13 +125,75 @@ var ZoteroWPS = {
         }, 1000);
     },
 
+    trackTask: function (task) {
+        if (!task || typeof task.then !== 'function') {
+            return task;
+        }
+        this._inflight.add(task);
+        const self = this;
+        const clear = function () { self._inflight.delete(task); };
+        task.then(clear, clear);
+        return task;
+    },
+
+    waitForInflight: function (timeoutMs) {
+        const self = this;
+        const deadline = Date.now() + (timeoutMs || 5000);
+        const waitNext = function () {
+            const tasks = Array.from(self._inflight);
+            if (!tasks.length) {
+                return Promise.resolve();
+            }
+            const remaining = deadline - Date.now();
+            if (remaining <= 0) {
+                return Promise.resolve();
+            }
+            return new Promise(function (resolve) {
+                let settled = false;
+                const finish = function () {
+                    if (settled) {
+                        return;
+                    }
+                    settled = true;
+                    clearTimeout(timer);
+                    resolve();
+                };
+                const timer = setTimeout(finish, remaining);
+                Promise.allSettled(tasks).then(finish, finish);
+            }).then(function () {
+                // A finishing task (for example a layout update) may have
+                // scheduled another tracked task before shutdown can finish.
+                if (Date.now() < deadline) {
+                    return waitNext();
+                }
+            });
+        };
+        return waitNext();
+    },
+
+    rejectIfClosing: function (sendResponse) {
+        if (!this._closed) {
+            return false;
+        }
+        try {
+            sendResponse(503, 'text/plain', 'Zotero WPS Bridge is shutting down');
+        }
+        catch (e) {}
+        return true;
+    },
+
     shutdown: function () {
+        if (this._shutdownPromise) {
+            return this._shutdownPromise;
+        }
+        this._closed = true;
         this.clearTxTimer();
-        this.clearTxState();
-        this.restoreKeepDialogRaised();
-        this.restoreForegroundActivation();
-        this.restoreSendResponse();
-        try { Zotero.HTTPIntegrationClient.inProgress = false; } catch (e) {}
+        try {
+            this.forceReset('Zotero WPS Bridge is shutting down');
+        }
+        catch (e) {
+            Zotero.logError(e);
+        }
         if (this._installTimer) {
             clearTimeout(this._installTimer);
             this._installTimer = null;
@@ -133,22 +206,33 @@ var ZoteroWPS = {
             clearTimeout(this._prefPaneRetry);
             this._prefPaneRetry = null;
         }
-        try {
-            if (Zotero.getMainWindows) {
-                for (let win of Zotero.getMainWindows()) {
-                    this.onMainWindowUnload(win);
+        const self = this;
+        this._shutdownPromise = this.waitForInflight(5000).then(function () {
+            self.restoreKeepDialogRaised();
+            self.restoreForegroundActivation();
+            self.restoreSendResponse();
+            try {
+                Zotero.HTTPIntegrationClient.inProgress = false;
+            }
+            catch (e) {}
+            try {
+                if (Zotero.getMainWindows) {
+                    for (let win of Zotero.getMainWindows()) {
+                        self.onMainWindowUnload(win);
+                    }
                 }
             }
-        }
-        catch (e) {}
-        this.unregisterEndpoints();
-        this.unpatchServer();
-        if (this.prefPaneID && Zotero.PreferencePanes) {
-            try { Zotero.PreferencePanes.unregister(this.prefPaneID); } catch (e) {}
-        }
-        if (Zotero.ZoteroWPS === this) {
-            delete Zotero.ZoteroWPS;
-        }
+            catch (e) {}
+            self.unregisterEndpoints();
+            self.unpatchServer();
+            if (self.prefPaneID && Zotero.PreferencePanes) {
+                try { Zotero.PreferencePanes.unregister(self.prefPaneID); } catch (e) {}
+            }
+            if (Zotero.ZoteroWPS === self) {
+                delete Zotero.ZoteroWPS;
+            }
+        });
+        return this._shutdownPromise;
     },
 
     getOrCreateToken: function () {
@@ -333,14 +417,18 @@ var ZoteroWPS = {
         if (!Zotero.Server || !Zotero.Server.RequestHandler) {
             return;
         }
-        if (this._origGenerateResponse) {
+        if (this._patchedGenerateResponse) {
             return;
         }
         const self = this;
         const proto = Zotero.Server.RequestHandler.prototype;
-        this._origGenerateResponse = proto._generateResponse;
-        proto._generateResponse = function (status, contentTypeOrHeaders, body) {
-            let response = self._origGenerateResponse.apply(this, arguments);
+        const original = proto._generateResponse;
+        this._origGenerateResponse = original;
+        const patched = function (status, contentTypeOrHeaders, body) {
+            let response = original.apply(this, arguments);
+            if (self._closed) {
+                return response;
+            }
             try {
                 const origin = self.getRequestOrigin(this);
                 if (self.isWpsPath(this.pathname) && self.isAllowedOrigin(origin)) {
@@ -362,13 +450,23 @@ var ZoteroWPS = {
             }
             return response;
         };
+        this._patchedGenerateResponse = patched;
+        proto._generateResponse = patched;
     },
 
     unpatchServer: function () {
-        if (this._origGenerateResponse && Zotero.Server && Zotero.Server.RequestHandler) {
+        const patched = this._patchedGenerateResponse;
+        if (patched && Zotero.Server && Zotero.Server.RequestHandler
+                && Zotero.Server.RequestHandler.prototype._generateResponse === patched) {
             Zotero.Server.RequestHandler.prototype._generateResponse = this._origGenerateResponse;
         }
+        else if (patched && Zotero.Server && Zotero.Server.RequestHandler
+                && Zotero.Server.RequestHandler.prototype._generateResponse) {
+            // Another plugin wrapped our method after us. Keep the wrapper in
+            // place; our layer is already a pass-through because _closed is set.
+        }
         this._origGenerateResponse = null;
+        this._patchedGenerateResponse = null;
     },
 
     isWpsPath: function (pathname) {
@@ -416,6 +514,7 @@ var ZoteroWPS = {
             supportedDataTypes: '*',
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
+                if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                 let port = null;
                 try { port = Zotero.Server.port; } catch (e) {}
                 sendResponse(200, { 'Content-Type': 'application/json' }, JSON.stringify({
@@ -438,12 +537,15 @@ var ZoteroWPS = {
             supportedDataTypes: '*',
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
-                ZoteroWPS.getStatus().then(function (status) {
+                if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
+                ZoteroWPS.trackTask(ZoteroWPS.getStatus().then(function (status) {
+                    if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                     sendResponse(200, { 'Content-Type': 'application/json' },
                         JSON.stringify(status));
                 }).catch(function (e) {
+                    if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                     sendResponse(500, 'text/plain', String(e && e.message || e));
-                });
+                }));
             }
         };
 
@@ -453,6 +555,7 @@ var ZoteroWPS = {
             supportedDataTypes: '*',
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
+                if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                 data = ZoteroWPS.parseBody(data);
                 if (!ZoteroWPS.validToken(data && data.token)) {
                     sendResponse(403, 'text/plain', 'Invalid token');
@@ -471,6 +574,7 @@ var ZoteroWPS = {
             supportedDataTypes: ['application/json'],
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
+                if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                 data = ZoteroWPS.parseBody(data);
                 if (!ZoteroWPS.validToken(data && data.token)) {
                     sendResponse(403, 'text/plain', 'Invalid token');
@@ -487,17 +591,29 @@ var ZoteroWPS = {
 
                 ZoteroWPS.applyKeepDialogRaised();
                 Zotero.HTTPIntegrationClient.inProgress = true;
-                ZoteroWPS.setSendResponse(sendResponse);
+                const txId = ZoteroWPS.beginTransaction(sendResponse);
 
                 try {
                     const result = Zotero.Integration.execCommand('http', data.command, data.docId);
                     if (result && result.catch) {
                         result.catch(function (e) {
                             Zotero.logError(e);
-                            Zotero.HTTPIntegrationClient.inProgress = false;
+                            // A late rejection from an older transaction must
+                            // not clear or respond to a newer transaction.
+                            if (!ZoteroWPS.isTxCurrent(txId)) {
+                                return;
+                            }
                             ZoteroWPS.clearTxTimer();
+                            ZoteroWPS.clearTxState();
+                            ZoteroWPS._pendingSendResponse = null;
                             ZoteroWPS.restoreKeepDialogRaised();
                             ZoteroWPS.restoreSendResponse();
+                            try {
+                                Zotero.HTTPIntegrationClient.inProgress = false;
+                                Zotero.HTTPIntegrationClient.deferredResponse = null;
+                                Zotero.HTTPIntegrationClient.sendCommandPromise = Promise.resolve();
+                            }
+                            catch (err) {}
                             try {
                                 sendResponse(500, 'text/plain', 'Zotero integration error: ' + e.message);
                             }
@@ -507,10 +623,20 @@ var ZoteroWPS = {
                 }
                 catch (e) {
                     Zotero.logError(e);
-                    Zotero.HTTPIntegrationClient.inProgress = false;
-                    ZoteroWPS.restoreKeepDialogRaised();
-                    ZoteroWPS.restoreSendResponse();
-                    sendResponse(500, 'text/plain', 'Zotero integration error: ' + e.message);
+                    if (ZoteroWPS.isTxCurrent(txId)) {
+                        ZoteroWPS.clearTxTimer();
+                        ZoteroWPS.clearTxState();
+                        ZoteroWPS._pendingSendResponse = null;
+                        ZoteroWPS.restoreKeepDialogRaised();
+                        ZoteroWPS.restoreSendResponse();
+                        try {
+                            Zotero.HTTPIntegrationClient.inProgress = false;
+                            Zotero.HTTPIntegrationClient.deferredResponse = null;
+                            Zotero.HTTPIntegrationClient.sendCommandPromise = Promise.resolve();
+                        }
+                        catch (err) {}
+                        sendResponse(500, 'text/plain', 'Zotero integration error: ' + e.message);
+                    }
                 }
             }
         };
@@ -521,6 +647,7 @@ var ZoteroWPS = {
             supportedDataTypes: ['application/json'],
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
+                if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                 data = ZoteroWPS.parseBody(data);
                 if (!ZoteroWPS.validToken(data && data.token)) {
                     sendResponse(403, 'text/plain', 'Invalid token');
@@ -566,6 +693,7 @@ var ZoteroWPS = {
             supportedDataTypes: ['application/json'],
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
+                if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                 data = ZoteroWPS.parseBody(data);
                 if (!ZoteroWPS.validToken(data && data.token)) {
                     sendResponse(403, 'text/plain', 'Invalid token');
@@ -576,18 +704,20 @@ var ZoteroWPS = {
                     sendResponse(400, 'text/plain', 'Invalid layout');
                     return;
                 }
-                ZoteroWPS.setRibbonLayout(layout).then(function () {
+                ZoteroWPS.trackTask(ZoteroWPS.setRibbonLayout(layout).then(function () {
+                    if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                     sendResponse(200, 'application/json', JSON.stringify({
                         ok: true,
                         layout: layout
                     }));
                 }).catch(function (e) {
                     Zotero.logError(e);
+                    if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                     try {
                         sendResponse(500, 'text/plain', 'Failed to change layout: ' + e.message);
                     }
                     catch (err) {}
-                });
+                }));
             }
         };
 
@@ -597,6 +727,7 @@ var ZoteroWPS = {
             supportedDataTypes: ['application/json'],
             allowRequestsFromUnsafeWebContent: true,
             init(data, sendResponse) {
+                if (ZoteroWPS.rejectIfClosing(sendResponse)) return;
                 data = ZoteroWPS.parseBody(data);
                 if (!ZoteroWPS.validToken(data && data.token)) {
                     sendResponse(403, 'text/plain', 'Invalid token');
@@ -838,10 +969,12 @@ var ZoteroWPS = {
                 return;
             }
             const self = this;
-            this._origActivate = current;
+            const original = current;
+            this._origActivate = original;
             const patched = function (win) {
-                if (Zotero.Prefs.get('zotero-wps.keepDialogRaised') === false) {
-                    return self._origActivate.apply(this, arguments);
+                if (self._closed
+                        || Zotero.Prefs.get('zotero-wps.keepDialogRaised') === false) {
+                    return original.apply(this, arguments);
                 }
                 let target = null;
                 try {
@@ -856,13 +989,14 @@ var ZoteroWPS = {
                     }
                 }
                 catch (e) {}
-                const result = self._origActivate.apply(this, arguments);
+                const result = original.apply(this, arguments);
                 if (target && !Zotero.isWin) {
                     self.focusWindow(target);
                 }
                 return result;
             };
             patched.__zoteroWPSForeground = true;
+            this._patchedActivate = patched;
             internal.activate = patched;
             this._foregroundApplied = true;
         }
@@ -877,9 +1011,8 @@ var ZoteroWPS = {
         }
         try {
             const internal = Zotero.Utilities && Zotero.Utilities.Internal;
-            if (this._origActivate && internal
-                    && internal.activate
-                    && internal.activate.__zoteroWPSForeground) {
+            if (this._origActivate && this._patchedActivate && internal
+                    && internal.activate === this._patchedActivate) {
                 internal.activate = this._origActivate;
             }
         }
@@ -887,6 +1020,7 @@ var ZoteroWPS = {
             Zotero.logError(e);
         }
         this._origActivate = null;
+        this._patchedActivate = null;
         this._foregroundApplied = false;
     },
 
@@ -929,21 +1063,28 @@ var ZoteroWPS = {
             return;
         }
         try {
-            if (typeof this._origSendResponse === 'undefined') {
-                delete Zotero.HTTPIntegrationClient.sendResponse;
+            const patched = this._patchedSendResponse;
+            if (patched && Zotero.HTTPIntegrationClient.sendResponse === patched) {
+                if (typeof this._origSendResponse === 'undefined') {
+                    delete Zotero.HTTPIntegrationClient.sendResponse;
+                }
+                else {
+                    Zotero.HTTPIntegrationClient.sendResponse = this._origSendResponse;
+                }
             }
-            else {
-                Zotero.HTTPIntegrationClient.sendResponse = this._origSendResponse;
-            }
+            // If another plugin wrapped our function after us, leave the chain
+            // in place; the wrapper becomes a pass-through once _txActive is false.
         }
         catch (e) {
             Zotero.logError(e);
         }
         this._origSendResponse = undefined;
         this._sendResponsePatched = false;
+        this._patchedSendResponse = null;
     },
 
     setSendResponse: function (sendResponse) {
+        const self = this;
         if (!this._sendResponsePatched) {
             this._origSendResponse = Zotero.HTTPIntegrationClient.sendResponse;
             this._sendResponsePatched = true;
@@ -954,35 +1095,62 @@ var ZoteroWPS = {
             this._heartbeatSeen = false;
             this._lastBeat = 0;
         }
-        Zotero.HTTPIntegrationClient.sendResponse = function () {
-            ZoteroWPS._pendingSendResponse = null;
+        const txId = this._txId;
+        const patched = function () {
+            if (!self.isTxCurrent(txId)) {
+                return typeof self._origSendResponse === 'function'
+                    ? self._origSendResponse.apply(this, arguments)
+                    : undefined;
+            }
+            self._pendingSendResponse = null;
             const result = sendResponse.apply(null, arguments);
             let body = arguments[2];
             if (typeof body === 'string' && body.indexOf('"Document.complete"') >= 0) {
-                ZoteroWPS.clearTxTimer();
-                ZoteroWPS.clearTxState();
-                ZoteroWPS.restoreKeepDialogRaised();
-                ZoteroWPS.restoreSendResponse();
+                self.clearTxTimer();
+                self.clearTxState();
+                self.restoreKeepDialogRaised();
+                self.restoreSendResponse();
             }
             else {
                 // Keep a watchdog running while Zotero waits for WPS to
                 // process a command. Without this, a WPS crash between
                 // receiving a command and sending /wps/respond would leave
                 // the integration transaction stuck indefinitely.
-                ZoteroWPS.startTxTimer();
+                self.startTxTimer(txId);
             }
             return result;
         };
-        this.startTxTimer();
+        this._patchedSendResponse = patched;
+        Zotero.HTTPIntegrationClient.sendResponse = patched;
+        this.startTxTimer(txId);
     },
 
-    startTxTimer: function () {
+    beginTransaction: function (sendResponse) {
+        this._txId = (this._txId || 0) + 1;
+        const txId = this._txId;
+        this._txActive = true;
+        this._heartbeatSeen = false;
+        this._lastBeat = 0;
+        this.setSendResponse(sendResponse);
+        return txId;
+    },
+
+    isTxCurrent: function (txId) {
+        return this._txActive && this._txId === txId;
+    },
+
+    startTxTimer: function (txId) {
         this.clearTxTimer();
+        const self = this;
+        const expected = typeof txId === 'number' ? txId : this._txId;
         // A citation dialog can stay open for a long time, but a stuck
         // transaction should eventually release the HTTP client and unblock
         // WPS with a real response instead of leaving its XHR hanging.
         this._txTimer = setTimeout(function () {
-            ZoteroWPS.forceReset('Zotero WPS Bridge transaction timed out');
+            if (!self.isTxCurrent(expected)) {
+                return;
+            }
+            self.forceReset('Zotero WPS Bridge transaction timed out');
             try { Zotero.debug('Zotero WPS Bridge: transaction timed out'); } catch (e) {}
         }, 2 * 60 * 60 * 1000);
         if (!this._txWatch) {
@@ -998,18 +1166,30 @@ var ZoteroWPS = {
     },
 
     forceReset: function (message) {
-        this.clearTxTimer();
-        this.clearTxState();
         const pending = this._pendingSendResponse;
         this._pendingSendResponse = null;
+        this.clearTxTimer();
+        this.clearTxState();
+        const reason = message || 'Zotero WPS Bridge transaction reset';
+        try {
+            const client = Zotero.HTTPIntegrationClient;
+            const deferred = client.deferredResponse;
+            client.deferredResponse = null;
+            client.inProgress = false;
+            client.sendCommandPromise = Promise.resolve();
+            if (deferred && typeof deferred.reject === 'function') {
+                deferred.reject(new Error(reason));
+            }
+        }
+        catch (e) {
+            Zotero.logError(e);
+        }
         if (pending) {
             try {
-                pending(504, 'text/plain', message || 'Zotero WPS Bridge transaction reset');
+                pending(504, 'text/plain', reason);
             }
             catch (e) {}
         }
-        Zotero.HTTPIntegrationClient.inProgress = false;
-        Zotero.HTTPIntegrationClient.deferredResponse = null;
         this.restoreKeepDialogRaised();
         this.restoreSendResponse();
         // Recover from a WPS process that disappeared while Zotero was waiting
@@ -1052,12 +1232,15 @@ var ZoteroWPS = {
      * ------------------------------------------------------------------ */
 
     registerPrefPane: async function () {
+        if (this._closed) {
+            return;
+        }
         if (!Zotero.PreferencePanes) {
             this.schedulePrefPaneRetry();
             return;
         }
         try {
-            this.prefPaneID = await Zotero.PreferencePanes.register({
+            const id = await Zotero.PreferencePanes.register({
                 pluginID: this.id,
                 src: this.rootURI + 'content/preferences.xhtml',
                 id: 'zotero-prefpane-zotero-wps',
@@ -1069,6 +1252,11 @@ var ZoteroWPS = {
                 ],
                 stylesheets: [this.rootURI + 'content/preferences.css']
             });
+            if (this._closed) {
+                try { Zotero.PreferencePanes.unregister(id); } catch (e) {}
+                return;
+            }
+            this.prefPaneID = id;
             this._prefPaneRetries = 0;
         }
         catch (e) {
@@ -1078,7 +1266,7 @@ var ZoteroWPS = {
     },
 
     schedulePrefPaneRetry: function () {
-        if (this._prefPaneRetry || this._prefPaneRetries >= 3) {
+        if (this._closed || this._prefPaneRetry || this._prefPaneRetries >= 3) {
             return;
         }
         this._prefPaneRetries++;
@@ -1100,7 +1288,7 @@ var ZoteroWPS = {
     },
 
     onMainWindowLoad: function (win) {
-        if (!win || !win.document || this._windows.has(win)) {
+        if (this._closed || !win || !win.document || this._windows.has(win)) {
             return;
         }
         const doc = win.document;
@@ -1428,7 +1616,8 @@ var ZoteroWPS = {
         const names = await IOUtils.getChildren(dir).catch(function () { return []; });
         for (let name of names) {
             const base = PathUtils.filename(name);
-            if (base.indexOf('.zotero-wps-staging-') === 0) {
+            if (base.indexOf('.zotero-wps-staging-') === 0
+                    || base.indexOf('.zotero-wps-backup-') === 0) {
                 try {
                     await IOUtils.remove(PathUtils.join(dir, base), {
                         recursive: true,
@@ -1467,22 +1656,24 @@ var ZoteroWPS = {
             throw new Error(this.t('zotero.error.missingBundle'));
         }
         const version = this.version;
+        const suffix = version + '-' + Zotero.Utilities.randomString(8);
         const target = PathUtils.join(dir, 'zotero-wps_' + version);
-        const staging = PathUtils.join(dir, '.zotero-wps-staging-' + version + '-'
-            + Zotero.Utilities.randomString(8));
+        const staging = PathUtils.join(dir, '.zotero-wps-staging-' + suffix);
+        const backup = PathUtils.join(dir, '.zotero-wps-backup-' + suffix);
 
         await this.removeStagingDirs(dir);
+        let movedOld = false;
+        let installedNew = false;
         try {
-            // Prepare the complete new directory before removing the working
-            // copy, so a failed write leaves the previous installation usable.
+            // Prepare the complete new directory before touching the working
+            // copy. Keep the old copy as a rollback until every step succeeds.
             await this.writeAddonFiles(staging);
-            try {
-                await IOUtils.remove(target, { recursive: true, ignoreAbsent: true });
-            }
-            catch (e) {
-                Zotero.logError(e);
+            if (await IOUtils.exists(target)) {
+                await IOUtils.move(target, backup);
+                movedOld = true;
             }
             await IOUtils.move(staging, target);
+            installedNew = true;
             await this.updateRegistries(dir);
         }
         catch (e) {
@@ -1490,7 +1681,34 @@ var ZoteroWPS = {
                 await IOUtils.remove(staging, { recursive: true, ignoreAbsent: true });
             }
             catch (err) {}
+            if (installedNew || movedOld) {
+                try {
+                    if (await IOUtils.exists(target)) {
+                        await IOUtils.remove(target, {
+                            recursive: true,
+                            ignoreAbsent: true
+                        });
+                    }
+                }
+                catch (err) {}
+            }
+            if (movedOld) {
+                try {
+                    await IOUtils.move(backup, target);
+                }
+                catch (err) {
+                    Zotero.logError(err);
+                }
+            }
             throw e;
+        }
+        if (movedOld) {
+            try {
+                await IOUtils.remove(backup, { recursive: true, ignoreAbsent: true });
+            }
+            catch (e) {
+                Zotero.logError(e);
+            }
         }
 
         const names = await IOUtils.getChildren(dir).catch(function () { return []; });
@@ -1638,29 +1856,56 @@ var ZoteroWPS = {
 
     updateRegistries: async function (dir) {
         const version = this.version;
-        await this.updateRegistryFile(
-            PathUtils.join(dir, 'publish.xml'),
-            'jsplugins',
-            'jsplugin',
-            '<jsplugin name="zotero-wps" type="wps" url="zotero-wps_' + version
-                + '" version="' + version + '" enable="enable_dev" install="null" customDomain=""/>',
-            'zotero-wps'
-        );
-        await this.updateRegistryFile(
-            PathUtils.join(dir, 'jsplugins.xml'),
-            'jsplugins',
-            'jsplugin',
-            '<jsplugin name="zotero-wps" type="wps" url="zotero-wps_' + version
-                + '" version="' + version + '"/>',
-            'zotero-wps'
-        );
-        await this.updateRegistryFile(
-            PathUtils.join(dir, 'authwebsite.xml'),
-            'websites',
-            'website',
-            '<website origin="null" name="zotero-wps" status="enable"/>',
-            'zotero-wps'
-        );
+        const entries = [
+            {
+                path: PathUtils.join(dir, 'publish.xml'),
+                root: 'jsplugins',
+                item: 'jsplugin',
+                xml: '<jsplugin name="zotero-wps" type="wps" url="zotero-wps_'
+                    + version + '" version="' + version
+                    + '" enable="enable_dev" install="null" customDomain=""/>'
+            },
+            {
+                path: PathUtils.join(dir, 'jsplugins.xml'),
+                root: 'jsplugins',
+                item: 'jsplugin',
+                xml: '<jsplugin name="zotero-wps" type="wps" url="zotero-wps_'
+                    + version + '" version="' + version + '"/>'
+            },
+            {
+                path: PathUtils.join(dir, 'authwebsite.xml'),
+                root: 'websites',
+                item: 'website',
+                xml: '<website origin="null" name="zotero-wps" status="enable"/>'
+            }
+        ];
+        const snapshots = [];
+        for (const entry of entries) {
+            snapshots.push({ path: entry.path, text: await this.readText(entry.path) });
+        }
+        try {
+            for (const entry of entries) {
+                await this.updateRegistryFile(entry.path, entry.root,
+                    entry.item, entry.xml, 'zotero-wps');
+            }
+        }
+        catch (e) {
+            // Registry files must stay consistent with the rollback directory.
+            for (const snapshot of snapshots) {
+                try {
+                    if (snapshot.text == null) {
+                        await IOUtils.remove(snapshot.path, { ignoreAbsent: true });
+                    }
+                    else {
+                        await IOUtils.writeUTF8(snapshot.path, snapshot.text);
+                    }
+                }
+                catch (err) {
+                    Zotero.logError(err);
+                }
+            }
+            throw e;
+        }
     },
 
     updateRegistryFile: async function (path, rootTag, itemTag, itemXml, nameValue) {
@@ -1705,14 +1950,20 @@ var ZoteroWPS = {
     },
 
     ensureInstalled: async function (force) {
+        if (this._closed) {
+            return;
+        }
         if (!force && Zotero.Prefs.get('zotero-wps.autoInstall') === false) {
             return;
         }
         const dirs = await this.getAddonDirs(true);
-        if (!dirs.length) {
+        if (this._closed || !dirs.length) {
             return;
         }
         for (let dir of dirs) {
+            if (this._closed) {
+                return;
+            }
             const installedVersion = await this.getInstalledVersion(dir);
             const complete = await this.isInstalledComplete(dir, installedVersion);
             if (installedVersion !== this.version || !complete) {
