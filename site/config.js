@@ -15,8 +15,8 @@ window.ZW_SITE = {
     license: 'https://gitee.com/ckern/zotero-wps-bridge/blob/main/LICENSE',
     security: 'https://gitee.com/ckern/zotero-wps-bridge/blob/main/SECURITY.md',
     donate: 'https://gitee.com/ckern/zotero-wps-bridge/blob/main/DONATE.md',
-    xpi: '/downloads/zotero-wps-bridge-latest.xpi',
-    zip: '/downloads/zotero-wps-bridge-addon-latest.zip',
+    xpi: '/downloads/zotero-wps-bridge-0.3.1.xpi',
+    zip: '/downloads/zotero-wps-bridge-addon-0.3.1.zip',
     checksums: '/downloads/SHA256SUMS.txt',
     updates: '/updates.json'
 };

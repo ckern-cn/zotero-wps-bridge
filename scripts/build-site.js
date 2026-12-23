@@ -118,10 +118,12 @@ const digest = sha256(xpi);
 const versionInfo = {
     version: version,
     date: new Date().toISOString().slice(0, 10),
-    xpi: '/downloads/' + latestXpi,
-    zip: '/downloads/' + latestZip,
+    xpi: '/downloads/' + xpiName,
+    zip: '/downloads/' + zipName,
     xpiVersioned: '/downloads/' + xpiName,
     zipVersioned: '/downloads/' + zipName,
+    xpiLatest: '/downloads/' + latestXpi,
+    zipLatest: '/downloads/' + latestZip,
     sha256: 'sha256:' + digest,
     checksums: '/downloads/SHA256SUMS.txt'
 };

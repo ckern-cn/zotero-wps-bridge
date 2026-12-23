@@ -119,11 +119,12 @@ test('site configuration points at the official domain and downloadable files', 
     assert.match(config, /repo:\s*'https:\/\/gitee\.com\/ckern\/zotero-wps-bridge'/);
     assert.match(config, /issues:\s*'https:\/\/gitee\.com\/ckern\/zotero-wps-bridge\/issues'/);
     assert.match(config, /github:\s*'https:\/\/github\.com\/ckern-cn\/zotero-wps-bridge'/);
-    assert.match(config, /xpi:\s*'\/downloads\/zotero-wps-bridge-latest\.xpi'/);
-    assert.match(config, /zip:\s*'\/downloads\/zotero-wps-bridge-addon-latest\.zip'/);
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    const escapedVersion = pkg.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(config, new RegExp('xpi:\\s*\'/downloads/zotero-wps-bridge-' + escapedVersion + '\\.xpi\''));
+    assert.match(config, new RegExp('zip:\\s*\'/downloads/zotero-wps-bridge-addon-' + escapedVersion + '\\.zip\''));
     assert.match(config, /updates:\s*'\/updates\.json'/);
 
-    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const escaped = pkg.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const page of PAGES) {
         const html = read(page.file);
@@ -143,7 +144,14 @@ test('generated version and update manifests match the current release', () => {
     const version = JSON.parse(read('version.json'));
     const updates = JSON.parse(read('updates.json'));
     assert.equal(version.version, pkg.version);
-    assert.equal(version.xpi, '/downloads/zotero-wps-bridge-latest.xpi');
+    assert.equal(version.xpi,
+        '/downloads/zotero-wps-bridge-' + pkg.version + '.xpi');
+    assert.equal(version.zip,
+        '/downloads/zotero-wps-bridge-addon-' + pkg.version + '.zip');
+    assert.equal(version.xpiLatest,
+        '/downloads/zotero-wps-bridge-latest.xpi');
+    assert.equal(version.zipLatest,
+        '/downloads/zotero-wps-bridge-addon-latest.zip');
     assert.match(version.sha256, /^sha256:[a-f0-9]{64}$/);
 
     const entry = updates.addons['zotero-wps@wps-zotero'].updates[0];
@@ -250,4 +258,18 @@ test('site and documentation credit GenePad/wps-citation', () => {
         /GenePad\/wps-citation/);
     assert.match(fs.readFileSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md'), 'utf8'),
         /MIT License/);
+});
+
+
+test('landing pages link directly to versioned download filenames', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    for (const page of PAGES) {
+        const html = read(page.file);
+        assert.ok(html.includes('/downloads/zotero-wps-bridge-' + pkg.version + '.xpi'),
+            page.file + ' should link to the versioned XPI');
+        assert.ok(html.includes('/downloads/zotero-wps-bridge-addon-' + pkg.version + '.zip'),
+            page.file + ' should link to the versioned add-on ZIP');
+        assert.doesNotMatch(html, /href="\/downloads\/zotero-wps-bridge-latest\.xpi"/);
+        assert.doesNotMatch(html, /href="\/downloads\/zotero-wps-bridge-addon-latest\.zip"/);
+    }
 });
