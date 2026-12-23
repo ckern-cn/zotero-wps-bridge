@@ -261,6 +261,45 @@ test('site and documentation credit GenePad/wps-citation', () => {
 });
 
 
+test('Zotero 11 compatibility article has structured data, versioned links, and real screenshots', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    const html = read('posts/zotero11-compatibility-guide.html');
+    assert.match(html, /<html lang="zh-CN">/);
+    assert.match(html,
+        /<link rel="canonical" href="https:\/\/zw\.ckern\.cn\/posts\/zotero11-compatibility-guide\.html">/);
+    assert.match(html, /<meta name="description" content="[^"]+"/);
+    assert.match(html, /"@type": "HowTo"/);
+    assert.match(html, /"@type": "Article"/);
+    assert.match(html, /"@type": "BreadcrumbList"/);
+    assert.ok(html.includes('/downloads/zotero-wps-bridge-' + pkg.version + '.xpi'),
+        'compatibility article should link to the versioned XPI');
+    assert.match(html, /7\.0–11\.9\.9/);
+    assert.match(html, /strict_max_version/);
+    assert.match(html, /20 项/);
+    assert.match(html, /Windows \/ macOS 目前为 Beta/);
+    assert.match(html, /https:\/\/zw\.ckern\.cn\/updates\.json/);
+    assert.doesNotMatch(html, /href="\/downloads\/zotero-wps-bridge-latest\.xpi"/);
+    for (const image of ['zotero11-main-window.png',
+        'zotero11-plugin-manager.png']) {
+        assert.ok(html.includes('../assets/posts/' + image),
+            'compatibility article should embed ' + image);
+        const file = path.join(SITE, 'assets', 'posts', image);
+        assert.ok(fs.existsSync(file), image + ' should exist');
+        assert.ok(fs.statSync(file).size > 10 * 1024,
+            image + ' should be a real screenshot');
+    }
+    const articleDir = path.join(SITE, 'posts');
+    for (const target of localTargets(html)) {
+        const file = path.resolve(articleDir, target);
+        assert.ok(fs.existsSync(file),
+            'compatibility article has a broken local link: ' + target);
+    }
+    assert.match(read('sitemap.xml'),
+        /<loc>https:\/\/zw\.ckern\.cn\/posts\/zotero11-compatibility-guide\.html<\/loc>/);
+    assert.ok(read('index.html').includes('posts/zotero11-compatibility-guide.html'),
+        'Chinese homepage should link to the compatibility article');
+});
+
 test('landing pages link directly to versioned download filenames', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     for (const page of PAGES) {

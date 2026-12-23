@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>升级 Zotero 11 后插件被禁用怎么办？Zotero WPS Bridge 0.3.1 已兼容（附升级步骤）</title>
+<meta name="description" content="升级 Zotero 11 后 Zotero WPS Bridge 提示不兼容或被禁用？本文解释 strict_max_version 原因，给出 0.3.1 兼容版下载、覆盖安装、WPS 加载项同步和验证步骤。">
+<meta name="keywords" content="Zotero 11 插件不兼容,Zotero 11 插件被禁用,Zotero WPS Bridge 0.3.1,Zotero WPS 插件,Zotero 11 WPS 引文,WPS 插入 Zotero 引文,Zotero 插件 strict_max_version">
+<meta name="author" content="CKern代码坞">
+<meta name="theme-color" content="#0a1b2c">
+<link rel="canonical" href="https://zw.ckern.cn/posts/zotero11-compatibility-guide.html">
+<link rel="alternate" hreflang="zh-CN" href="https://zw.ckern.cn/posts/zotero11-compatibility-guide.html">
+<link rel="alternate" hreflang="x-default" href="https://zw.ckern.cn/posts/zotero11-compatibility-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="Zotero WPS Bridge">
+<meta property="og:title" content="升级 Zotero 11 后插件被禁用怎么办？Zotero WPS Bridge 0.3.1 已兼容">
+<meta property="og:description" content="Zotero 11 严格检查插件兼容范围，旧版 0.3.0 声明的最高版本仍为 10.9.9。安装 0.3.1 并在 WPS 侧同步加载项即可恢复使用。">
+<meta property="og:url" content="https://zw.ckern.cn/posts/zotero11-compatibility-guide.html">
+<meta property="og:image" content="https://zw.ckern.cn/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="升级 Zotero 11 后插件被禁用怎么办？">
+<meta name="twitter:description" content="Zotero WPS Bridge 0.3.1 支持 Zotero 7.0–11.9.9，附覆盖安装与 WPS 加载项恢复步骤。">
+<meta name="twitter:image" content="https://zw.ckern.cn/assets/og-image.png">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:modified_time" content="2026-12-24">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="style.css">
+<script src="../config.js"></script>
+<script src="../app.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "升级 Zotero 11 后恢复 Zotero WPS Bridge 插件",
+  "description": "安装 Zotero WPS Bridge 0.3.1，并在 Zotero 与 WPS 两侧同步加载项，恢复在 WPS 文字中使用 Zotero 引文。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": { "@type": "Organization", "name": "CKern代码坞", "url": "https://ckern.cn/" },
+  "publisher": { "@type": "Organization", "name": "CKern代码坞", "url": "https://ckern.cn/" },
+  "mainEntityOfPage": "https://zw.ckern.cn/posts/zotero11-compatibility-guide.html",
+  "step": [
+    { "@type": "HowToStep", "name": "确认版本", "text": "在 Zotero 工具 → 插件中确认插件版本为 0.3.1；若仍为 0.3.0 或更早，先更新。" },
+    { "@type": "HowToStep", "name": "安装 0.3.1", "text": "通过自动更新，或从官网下载 zotero-wps-bridge-0.3.1.xpi 后使用从文件安装插件覆盖安装，并重启 Zotero。" },
+    { "@type": "HowToStep", "name": "同步 WPS 加载项", "text": "在 Zotero 设置 → WPS 中点击安装 / 修复 WPS 加载项，再完全退出并重启 WPS 文字。" },
+    { "@type": "HowToStep", "name": "验证恢复", "text": "确认 WPS 功能区出现 Zotero WPS 标签，并在设置页或功能区检查连接。" }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "升级 Zotero 11 后插件被禁用怎么办？Zotero WPS Bridge 0.3.1 已兼容（附升级步骤）",
+  "description": "解释 Zotero 11 下插件被禁用的原因，并给出 Zotero WPS Bridge 0.3.1 的升级、WPS 加载项同步与验证步骤。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": { "@type": "Organization", "name": "CKern代码坞", "url": "https://ckern.cn/" },
+  "publisher": { "@type": "Organization", "name": "CKern代码坞", "url": "https://ckern.cn/" },
+  "mainEntityOfPage": "https://zw.ckern.cn/posts/zotero11-compatibility-guide.html",
+  "image": "https://zw.ckern.cn/assets/og-image.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://zw.ckern.cn/" },
+    { "@type": "ListItem", "position": 2, "name": "教程", "item": "https://zw.ckern.cn/" },
+    { "@type": "ListItem", "position": 3, "name": "Zotero 11 兼容与升级", "item": "https://zw.ckern.cn/posts/zotero11-compatibility-guide.html" }
+  ]
+}
+</script>
+</head>
+<body>
+<span id="top" class="top-anchor" aria-hidden="true"></span>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="../">
+      <img src="../assets/icon.svg" alt="" width="42" height="42">
+      <span class="brand-text">
+        <strong>Zotero WPS Bridge</strong>
+        <small>WPS 文字 × Zotero</small>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+      <span class="sr-only">打开导航</span>
+    </button>
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
+      <a href="../">首页</a>
+      <a href="zotero-wps-install-guide.html">安装教程</a>
+      <a href="zotero-wps-citation-guide.html">引文教程</a>
+      <a href="../#compatibility">兼容性</a>
+      <a href="../#faq">常见问题</a>
+      <a href="../#download">下载</a>
+      <a class="repo-pill" data-link="repo" href="https://gitee.com/ckern/zotero-wps-bridge" target="_blank" rel="noopener" aria-label="Gitee 主仓库" title="Gitee 主仓库">Gitee</a>
+    </nav>
+  </div>
+</header>
+
+<div class="post-shell">
+  <div class="post-header">
+    <div class="post-navigation">
+      <a href="../">首页</a><span aria-hidden="true">›</span><span>教程</span><span aria-hidden="true">›</span><span>Zotero 11 兼容与升级</span>
+    </div>
+    <span class="post-kicker">兼容公告与升级教程 · 约 6 分钟</span>
+    <h1 class="post-title">升级 Zotero 11 后插件被禁用怎么办？Zotero WPS Bridge 0.3.1 已兼容（附升级步骤）</h1>
+    <p class="post-lede">如果你在升级 Zotero 11 后发现「Zotero WPS Bridge」被禁用、插件列表提示不兼容，或者 WPS 里的「Zotero WPS」标签不见了，这不是文档坏了，也不是引文数据丢失。安装 0.3.1 并在 WPS 侧同步加载项即可恢复。</p>
+    <div class="post-meta">
+      <span>发布于 2026-12-24</span>
+      <span>适用版本 <strong data-version>0.3.1</strong></span>
+      <span>适用：Zotero 7.0–11.9.9</span>
+    </div>
+  </div>
+
+  <main class="post-main" id="main">
+    <div class="post-compat"><strong>已兼容 Zotero 11：</strong>Zotero WPS Bridge 0.3.1 支持 Zotero 7.0–11.9.9，已在 Zotero 11.0 通过 HTTP 端点、CORS、Host 校验、令牌与关闭清理等 20 项隔离运行时检查。之前安装 0.3.0 并在升级 Zotero 11 后被禁用的用户，请直接升级到 0.3.1。</div>
+
+    <nav class="post-toc" aria-label="本文目录">
+      <h2>本文内容</h2>
+      <ol>
+        <li><a href="#symptom">升级 Zotero 11 后发生了什么</a></li>
+        <li><a href="#cause">为什么会提示不兼容</a></li>
+        <li><a href="#fixed">0.3.1 修复了什么</a></li>
+        <li><a href="#confirm">先确认你装的是 0.3.1</a></li>
+        <li><a href="#upgrade">升级步骤：恢复 Zotero 与 WPS</a></li>
+        <li><a href="#verify">验证是否恢复正常</a></li>
+        <li><a href="#faq">常见问题与适用范围</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="symptom">升级 Zotero 11 后发生了什么</h2>
+    <p>升级到 Zotero 11 后，Zotero 会提示你已使用新版本。此时如果你打开 <strong>工具 → 插件</strong>，可能看到 Zotero WPS Bridge 被标记为不兼容、处于禁用状态，或者原本已在 WPS 功能区出现的「Zotero WPS」标签随之消失。</p>
+    <figure class="post-figure">
+      <img src="../assets/posts/zotero11-main-window.png" alt="Zotero 11 主界面，红圈标注已升级到 Zotero 11 的提示" width="1010" height="610" loading="eager" fetchpriority="high">
+      <figcaption>Zotero 11.0 真机截图：顶部提示「你已升级到 Zotero 11」。看到这个提示后，建议顺手检查一次插件版本。</figcaption>
+    </figure>
+    <div class="post-note"><strong>先放心：</strong>插件被禁用不会删除你的 Zotero 文献库，也不会改动已有 Word / WPS 文档中的引文和参考文献。恢复插件后，原有文档可以继续编辑和刷新。</div>
+
+    <h2 id="cause">为什么会提示不兼容</h2>
+    <p>Zotero 插件在 <code>manifest.json</code> 中声明自己支持的 Zotero 版本范围，其中 <code>strict_max_version</code> 是最高兼容版本。Zotero 11 稳定版会严格执行这个上限；如果插件声明的最高版本仍是 <code>10.9.9</code>，Zotero 11 就会拒绝加载它。</p>
+    <p>Zotero WPS Bridge 0.3.0 的最高兼容版本仍为 <code>10.9.9</code>，因此在 Zotero 10 及更早版本上正常，升级到 Zotero 11 后会被标记为不兼容。0.3.1 已把兼容范围更新为：</p>
+    <ul>
+      <li><strong>最低版本：</strong><code>7.0</code></li>
+      <li><strong>最高版本：</strong><code>11.9.9</code></li>
+      <li><strong>插件更新源：</strong><code>https://zw.ckern.cn/updates.json</code></li>
+    </ul>
+    <p>保留明确的最高版本号，是为了继续遵循 Zotero 当前的兼容性校验规则，而不是依赖未来版本绕过的临时做法。</p>
+
+    <h2 id="fixed">0.3.1 修复了什么</h2>
+    <p>0.3.1 是一次兼容性与稳定性更新，不只是改一个版本号：</p>
+    <ul>
+      <li><strong>支持 Zotero 11：</strong>兼容范围扩展到 Zotero 7.0–11.9.9，解决 0.3.0 在 Zotero 11 下被禁用的问题。</li>
+      <li><strong>Zotero 11.0 运行时回归：</strong>在隔离配置中通过 20 项检查，覆盖 HTTP 端点、CORS、<code>Headers</code> 来源读取、Host 校验、访问令牌和关闭清理。</li>
+      <li><strong>更稳的关闭与安装：</strong>关闭插件时等待进行中的请求结束；补丁恢复可重复执行；WPS 加载项安装失败时回滚，并清理遗留的临时目录。</li>
+      <li><strong>更清楚的问题提示：</strong>对超时、连接失败、403、503、504 等错误给出更具体的分类提示；仅对可安全重试的端点做有限重试。</li>
+      <li><strong>避免旧端口与旧状态干扰：</strong>失效的缓存端口会被重新探测；过期的事务回调不会清除新事务状态。</li>
+    </ul>
+    <p>更详细的变化见 <a data-link="changelog" href="https://gitee.com/ckern/zotero-wps-bridge/blob/main/CHANGELOG.md" target="_blank" rel="noopener">更新日志</a>。项目的核心功能始终免费开源，没有付费墙，捐赠完全自愿且不换取任何功能。</p>
+
+    <h2 id="confirm">先确认你装的是 0.3.1</h2>
+    <p>打开 Zotero 菜单 <strong>工具 → 插件</strong>，点开 <strong>Zotero WPS Bridge</strong> 条目。如果版本显示为 <strong>0.3.1</strong>，说明你已经装上了兼容版；如果仍是 <strong>0.3.0</strong> 或更早版本，请按下一节升级。</p>
+    <figure class="post-figure">
+      <img src="../assets/posts/zotero11-plugin-manager.png" alt="Zotero 11 插件管理器，红圈标注 Zotero WPS Bridge 名称与 0.3.1 版本号" width="1000" height="390" loading="lazy">
+      <figcaption>Zotero 11.0 真机截图：红圈处分别是插件名称 <strong>Zotero WPS Bridge</strong> 与版本 <strong>0.3.1</strong>。右上角开关处于开启状态即表示插件已启用。</figcaption>
+    </figure>
+
+    <h2 id="upgrade">升级步骤：恢复 Zotero 与 WPS</h2>
+    <p>升级分两侧：先让 Zotero 里的插件变成 0.3.1，再把新版本加载项同步给 WPS。整个过程不会改动已有文档。</p>
+
+    <div class="post-step">
+      <h3>1. 更新 Zotero 插件到 0.3.1</h3>
+      <p><strong>方式 A：自动更新</strong>。保持联网，打开 <strong>工具 → 插件</strong>，点右上角齿轮 → <strong>检查更新</strong>（<code>Check for Updates</code>）。</p>
+      <p><strong>方式 B：手动覆盖安装</strong>。如果自动更新没有反应，从官网下载带版本号的文件 <code>zotero-wps-bridge-0.3.1.xpi</code>，在插件管理器的齿轮菜单里选择 <strong>从文件安装插件…</strong>（<code>Install Plugin From File…</code>），选中该 XPI 并确认安装。覆盖安装不会影响文献库和已有文档。</p>
+    </div>
+    <a class="post-button" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.1.xpi">下载兼容版（.xpi）</a>
+    <a class="post-button post-button-secondary" data-download="checksums" href="/downloads/SHA256SUMS.txt">下载 SHA-256 校验和</a>
+
+    <div class="post-step">
+      <h3>2. 完全退出并重启 Zotero</h3>
+      <p>安装完成后彻底退出 Zotero（包括托盘图标），再重新打开。随后回到 <strong>工具 → 插件</strong>，确认 Zotero WPS Bridge 已启用且版本为 <strong>0.3.1</strong>。</p>
+    </div>
+
+    <div class="post-step">
+      <h3>3. 在 Zotero 设置页同步 WPS 加载项</h3>
+      <p>打开 <strong>编辑 → 设置 → WPS</strong>（macOS 为「Zotero → 设置 → WPS」）。先完全退出 WPS 文字，再点 <strong>安装 / 修复 WPS 加载项</strong>，看到成功提示后点 <strong>刷新状态</strong>，确认显示「已安装 0.3.1，可以使用」。</p>
+    </div>
+    <figure class="post-figure">
+      <img src="../assets/posts/install-step-settings-button.png" alt="Zotero 设置中的 WPS 页面，红圈标注安装/修复按钮和状态" loading="lazy">
+      <figcaption>Zotero 设置 → WPS 页面（0.2.13 历史截图，按钮位置不变）：红圈处为「安装 / 修复 WPS 加载项」与状态文字。0.3.1 下状态应显示 0.3.1。</figcaption>
+    </figure>
+    <figure class="post-figure">
+      <img src="../assets/posts/install-step-refresh-diagnostics.png" alt="Zotero 设置中的 WPS 页面，红圈标注刷新状态和复制诊断信息按钮" loading="lazy">
+      <figcaption>红圈处：「刷新状态」用于重新检测加载项；遇到问题时可点「复制诊断信息」反馈给维护者（请勿公开完整令牌）。</figcaption>
+    </figure>
+
+    <div class="post-step">
+      <h3>4. 完全退出并重启 WPS 文字</h3>
+      <p>关掉所有 WPS 窗口和后台进程，再重新打开一个 <code>.docx</code> 文档。如果 WPS 弹出加载项提示，选择允许加载。</p>
+    </div>
+
+    <h2 id="verify">验证是否恢复正常</h2>
+    <p>恢复成功有三个标志，建议逐一确认：</p>
+    <ol>
+      <li>Zotero 插件管理器中 <strong>Zotero WPS Bridge 0.3.1</strong> 已启用；</li>
+      <li>Zotero 设置 → WPS 显示「已安装 0.3.1，可以使用」；</li>
+      <li>WPS 文字功能区出现 <strong>Zotero WPS</strong> 标签，点 <strong>检查连接</strong> 能连上 Zotero。</li>
+    </ol>
+    <figure class="post-figure">
+      <img src="../assets/posts/install-step-check-connection.png" alt="WPS 检查连接结果，红圈标注关闭按钮，显示 Zotero 版本与桥接版本" loading="lazy">
+      <figcaption>WPS 侧「检查连接」结果框（0.2.13 历史截图）：可看到 Zotero 版本、桥接版本、端口和令牌状态。升级后桥接版本应显示 0.3.1，确认后点「关闭」。</figcaption>
+    </figure>
+    <figure class="post-figure">
+      <img src="../assets/posts/install-step-wps-ribbon.png" alt="WPS 功能区，红圈标注 Zotero WPS 标签与插入/编辑引文按钮" loading="lazy">
+      <figcaption>WPS 功能区（0.2.13 历史截图，标签布局不变）：红圈处为「Zotero WPS」标签以及「插入/编辑引文」按钮。看到它们即可继续写论文。</figcaption>
+    </figure>
+    <p>之后在文档中试插一条引文或刷新一次参考文献，确认整个流程正常。第一次安装或需要完整步骤，可参考 <a href="zotero-wps-install-guide.html">安装教程</a>。</p>
+
+    <h2 id="faq">常见问题与适用范围</h2>
+    <h3>装完 0.3.1 后插件还是被禁用？</h3>
+    <p>先确认 Zotero 已完全重启，再打开插件管理器查看版本号是否真的变成 0.3.1。如果仍显示旧版本，可能是覆盖安装未生效或下载文件不完整；重新下载 <code>zotero-wps-bridge-0.3.1.xpi</code>，用 <code>SHA256SUMS.txt</code> 核对后再从文件安装。</p>
+    <h3>Zotero 显示 0.3.1 了，但 WPS 里没有标签？</h3>
+    <p>这通常是 WPS 侧加载项还没同步。完全退出 WPS，回 Zotero 设置 → WPS 点「安装 / 修复 WPS 加载项」，看到成功提示后再重开 WPS。也可在设置页复制诊断信息排查。</p>
+    <h3>需要重新插入文档里的引文吗？</h3>
+    <p>不需要。升级只更新插件与加载项，不迁移也不会删除已有引文域和参考文献表。恢复连接后可直接继续编辑或刷新。</p>
+    <h3>自动更新为什么没有提示？</h3>
+    <p>插件更新源是 <code>https://zw.ckern.cn/updates.json</code>。若网络暂时无法访问或 Zotero 尚未刷新更新清单，直接从官网下载带版本号的 XPI 手动覆盖即可。</p>
+    <h3>支持哪些系统和 Zotero 版本？</h3>
+    <p>Zotero 版本范围为 <strong>7.0–11.9.9</strong>。Zotero 11 兼容性已在 Linux 的 Zotero 11.0 上通过隔离运行时回归；<strong>Windows / macOS 目前为 Beta</strong>，Linux 环境验证最充分。项目完全免费开源（AGPL-3.0-or-later），本地运行，数据不上传；捐赠完全自愿，不换取功能或治理权。Gitee 是主仓库，GitHub 为只读镜像。</p>
+    <div class="post-note">仍需协助时，可在 Zotero 设置 → WPS 点「复制诊断信息」，把结果发到 QQ 群 <strong>1091139987</strong> 或邮箱 <a href="mailto:ckern@qq.com?subject=Zotero%2011%20%E5%85%BC%E5%AE%B9%E9%97%AE%E9%A2%98">ckern@qq.com</a>。请勿公开完整访问令牌。</div>
+
+    <div class="post-cta">
+      <h2>已经恢复？继续写论文</h2>
+      <p>从下载安装到插入第一条引文、生成参考文献表，下面两篇教程覆盖完整流程。</p>
+      <a class="post-button" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.1.xpi">下载 0.3.1（.xpi）</a>
+      <a class="post-button post-button-secondary" href="zotero-wps-citation-guide.html">阅读引文教程</a>
+    </div>
+
+    <section class="post-related">
+      <h2>相关文章</h2>
+      <ul>
+        <li><a href="zotero-wps-install-guide.html">Zotero WPS Bridge 安装教程：从下载到插入第一条引文</a></li>
+        <li><a href="zotero-wps-citation-guide.html">WPS 文字里怎么插入 Zotero 引文和参考文献</a></li>
+        <li><a href="../#compatibility">官网兼容性与版本说明</a></li>
+        <li><a href="../#faq">官网常见问题</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="post-footer">
+    <a href="../">返回官网首页</a>
+    <a href="zotero-wps-install-guide.html">安装教程</a>
+    <a href="zotero-wps-citation-guide.html">引文教程</a>
+    <a href="../#download">下载</a>
+    <a data-link="repo" href="https://gitee.com/ckern/zotero-wps-bridge">Gitee 主仓库</a>
+    <p>© 2026 Zotero WPS Bridge contributors · AGPL-3.0-or-later。Zotero 与 WPS 分别为其所有者商标，本项目与其无官方隶属关系。</p>
+  </footer>
+</div>
+
+<button class="back-to-top" type="button" data-back-to-top aria-label="回到顶部" title="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+</button>
+<script async src="https://ats.ckern.cn/rv.js/298511030001733"></script>
+</body>
+</html>
