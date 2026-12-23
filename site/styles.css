@@ -867,6 +867,63 @@ code {
 }
 
 /* --------------------------------------------------------------------------
+ * Zotero 11 compatibility banner
+ * ----------------------------------------------------------------------- */
+
+.compat-banner {
+    border-bottom: 1px solid rgba(53, 216, 198, 0.3);
+    background: linear-gradient(90deg, #0b7a6f 0%, #102e45 58%, #173d58 100%);
+    color: #fff;
+}
+
+.compat-banner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 0;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.compat-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--teal-bright);
+    color: var(--navy-900);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.compat-banner p {
+    flex: 1 1 360px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.compat-banner strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+.compat-link {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+}
+
+.compat-link:hover {
+    color: var(--teal-bright);
+}
+
+/* --------------------------------------------------------------------------
  * Trust strip
  * ----------------------------------------------------------------------- */
 

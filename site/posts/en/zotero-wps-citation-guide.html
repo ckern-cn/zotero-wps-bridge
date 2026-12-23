@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Free and open-source Zotero integration for WPS Writer: insert citations, add page numbers, and build a bibliography.">
 <meta name="twitter:image" content="https://zw.ckern.cn/assets/og-image.png">
 <meta property="article:published_time" content="2026-12-15">
-<meta property="article:modified_time" content="2026-12-15">
+<meta property="article:modified_time" content="2026-12-23">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="../../assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="../../styles.css">
@@ -39,7 +39,7 @@
   "description": "Use Zotero WPS Bridge to insert, edit, and refresh citations and bibliographies in WPS Writer.",
   "inLanguage": "en",
   "datePublished": "2026-12-15",
-  "dateModified": "2026-12-15",
+  "dateModified": "2026-12-23",
   "author": { "@type": "Organization", "name": "CKern Code Dock", "url": "https://ckern.cn/" },
   "publisher": { "@type": "Organization", "name": "CKern Code Dock", "url": "https://ckern.cn/" },
   "mainEntityOfPage": "https://zw.ckern.cn/posts/en/zotero-wps-citation-guide.html",
@@ -105,12 +105,13 @@
     <p class="post-lede">This guide walks you through searching your Zotero library, inserting a citation, adding page numbers, and building a bibliography in WPS Writer. No Python, proxy, or cloud account is needed — your library and documents stay on your computer.</p>
     <div class="post-meta">
       <span>Published 2026-12-15</span>
-      <span>Applies to <strong data-version>0.3.0</strong></span>
+      <span>Applies to <strong data-version>0.3.1</strong></span>
       <span>Zotero 7–11 · WPS Writer</span>
     </div>
   </div>
 
   <main class="post-main" id="main">
+    <div class="post-compat"><strong>Zotero 11 ready:</strong> this guide applies to version 0.3.1, which supports Zotero 7.0–11.9.9. After upgrading to Zotero 11, make sure Zotero WPS Bridge 0.3.1 is enabled under Tools → Plugins, then restart WPS and follow this guide as usual.</div>
     <nav class="post-toc" aria-label="On this page">
       <h2>On this page</h2>
       <ol>
@@ -219,8 +220,8 @@
     <p>Make sure Zotero is running, click <strong>Refresh Status</strong> in Zotero's WPS settings, and then <strong>Check Connection</strong> in WPS. The bridge automatically scans ports 23119–23131.</p>
     <h3>An item is missing from the bibliography?</h3>
     <p>Only cited items appear. Confirm the citation is really in the document, then click <strong>Refresh</strong>.</p>
-    <h3>What to do after updating to 0.3.0?</h3>
-    <p>Version 0.3.0 focuses on shutdown cleanup, safe installer rollback, transaction isolation, and clearer network errors; existing 0.2.x users can update in place. Restart Zotero, click <strong>Refresh Status → Install / Repair WPS Add-in</strong> in settings, then fully quit and reopen WPS. Citations in your documents do not need to be migrated. See the <a href="../zotero-wps-install-guide.html#upgrade">upgrade notes</a>.</p>
+    <h3>What to do after updating to 0.3.1?</h3>
+    <p>Version 0.3.1 raises the supported range to <strong>Zotero 7.0–11.9.9</strong>, passed isolated runtime checks on Zotero 11.0, and keeps shutdown cleanup, safe installer rollback, transaction isolation, and clearer network errors. If an older 0.3.0 build is disabled after upgrading to Zotero 11, install the 0.3.1 XPI over it; then restart Zotero, click <strong>Refresh Status → Install / Repair WPS Add-in</strong> in settings, and fully quit and reopen WPS. Citations in your documents do not need to be migrated. See the <a href="../zotero-wps-install-guide.html#upgrade">upgrade notes</a>.</p>
 
     <div class="post-cta">
       <h2>New to the plugin?</h2>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zotero WPS Bridge — Use Zotero citations in WPS Writer</title>
-<meta name="description" content="Free and open-source Zotero integration for WPS Writer. Insert, edit, and refresh citations and bibliographies, with no Python or proxy and your documents kept local.">
-<meta name="keywords" content="Zotero,WPS Writer,citations,bibliography,reference manager,academic writing,Zotero WPS Bridge">
+<meta name="description" content="Free and open-source Zotero integration for WPS Writer, now compatible with Zotero 11 (7.0–11.9.9). Insert, edit, and refresh citations and bibliographies with no Python or proxy; your documents stay local.">
+<meta name="keywords" content="Zotero,WPS Writer,citations,bibliography,reference manager,academic writing,Zotero WPS Bridge,Zotero 11">
 <meta name="author" content="CKern Code Dock">
 <meta name="theme-color" content="#0a1b2c">
 <link rel="canonical" href="https://zw.ckern.cn/en/">
@@ -27,9 +27,9 @@
 <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon-128.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="../styles.css?v=0.3.0-578990f0-f4b6a142-0cbf091c">
-<script src="../config.js?v=0.3.0-578990f0-f4b6a142-0cbf091c"></script>
-<script src="../app.js?v=0.3.0-578990f0-f4b6a142-0cbf091c" defer></script>
+<link rel="stylesheet" href="../styles.css?v=0.3.1-a6187fc8-f4b6a142-0cbf091c">
+<script src="../config.js?v=0.3.1-a6187fc8-f4b6a142-0cbf091c"></script>
+<script src="../app.js?v=0.3.1-a6187fc8-f4b6a142-0cbf091c" defer></script>
 <script>
     document.documentElement.classList.add('js');
     window.setTimeout(function () {
@@ -80,6 +80,14 @@
   </div>
 </header>
 
+<div class="compat-banner" role="note" aria-label="Zotero 11 compatibility notice">
+  <div class="shell compat-banner-inner">
+    <span class="compat-badge">Zotero 11 ready</span>
+    <p>Version <strong data-version>v0.3.1</strong> supports <strong>Zotero 7.0–11.9.9</strong> and has passed 20 isolated runtime checks on Zotero 11.0 — upgrade Zotero and keep writing.</p>
+    <a class="compat-link" href="#compatibility">Compatibility details<span aria-hidden="true"> →</span></a>
+  </div>
+</div>
+
 <main id="main">
   <section class="hero">
     <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
@@ -105,7 +113,7 @@
         <p class="hero-meta">
           <span>Latest <strong data-version>latest</strong></span>
           <span>AGPL-3.0</span>
-          <span>Zotero 7–11.9.9</span>
+          <span>Zotero 7–11.9.9 · Zotero 11 ready</span>
         </p>
       </div>
 
@@ -277,8 +285,8 @@
     <div class="shell">
       <div class="section-head" data-reveal>
         <p class="eyebrow eyebrow-dark">Compatibility</p>
-        <h2>Check your platform first</h2>
-        <p>Linux is verified end to end. Windows and macOS are in beta; the add-in itself does not depend on OS-specific components.</p>
+        <h2>Compatible with Zotero 11 (7.0–11.9.9)</h2>
+        <p>Version 0.3.1 has passed 20 isolated runtime checks on Zotero 11.0 (HTTP endpoints, CORS, Host validation, tokens, and shutdown cleanup). Linux is verified end to end; Windows and macOS are in beta.</p>
       </div>
       <div class="compat-wrap" data-reveal>
         <table class="compat-table">
@@ -290,7 +298,7 @@
               <td>Linux</td>
               <td>12.1.2</td>
               <td>11.0</td>
-              <td><span class="status status-ok">Verified</span></td>
+              <td><span class="status status-ok">Verified (Zotero 11 ready)</span></td>
             </tr>
             <tr>
               <td>Windows 10 / 11</td>
@@ -363,7 +371,7 @@
         <details>
           <summary>Which Zotero and WPS versions are supported?</summary>
           <div class="faq-body">
-            <p>Zotero 7.0–11.9.9 and WPS Writer 12.x. Linux has passed an isolated runtime regression with WPS 12.1.2 and Zotero 11.0, with an earlier end-to-end run on Zotero 10.0.11; Windows and macOS remain beta. Version 0.3.0 hardens shutdown cleanup, installer rollback, and network error reporting.</p>
+            <p>Zotero 7.0–11.9.9 and WPS Writer 12.x. Version 0.3.1 is compatible with Zotero 11: Linux passed 20 isolated runtime checks with WPS 12.1.2 and Zotero 11.0, with an earlier end-to-end run on Zotero 10.0.11; Windows and macOS remain beta. This release also hardens shutdown cleanup, installer rollback, and network error reporting.</p>
           </div>
         </details>
         <details>

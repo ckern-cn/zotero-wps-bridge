@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- 发布 Zotero 11 兼容版本：插件兼容范围为 `7.0`–`11.9.9`，已在隔离的 Zotero 11.0 运行时中通过 20 项检查（HTTP 端点、CORS、Host 校验、令牌校验与关闭清理）。
+- 官网显著提示已兼容 Zotero 11，并更新安装教程、引文教程及更新清单中的版本与兼容说明。
+- 官方更新源保持 `https://zw.ckern.cn/updates.json`。
+
 ## 0.3.0
 
 - 兼容 Zotero 11：将兼容范围更新为 `7.0`–`11.9.9`，并在隔离的 Zotero 11.0 运行时中通过 20 项检查（HTTP 端点、CORS、Host 校验、令牌校验与关闭清理）；官方更新源保持 `https://zw.ckern.cn/updates.json`。

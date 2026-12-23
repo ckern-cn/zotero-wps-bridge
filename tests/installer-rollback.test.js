@@ -227,9 +227,9 @@ function loadPlugin(fsMock) {
     return { plugin, logs };
 }
 
-function setupExistingInstall(fsMock) {
+function setupExistingInstall(fsMock, version) {
     const dir = '/wps';
-    const target = dir + '/zotero-wps_0.3.0';
+    const target = dir + '/zotero-wps_' + version;
     fsMock.IOUtils.makeDirectory(target, { createAncestors: true });
     fsMock.files.set(target + '/a.txt', Buffer.from('old'));
     fsMock.dirs.add(target + '/js');
@@ -253,8 +253,8 @@ function transientEntries(fsMock) {
 
 test('installer restores previous add-in when moving the new copy fails', async () => {
     const fsMock = createMemoryFS();
-    const { dir, target, registries } = setupExistingInstall(fsMock);
     const { plugin } = loadPlugin(fsMock);
+    const { dir, target, registries } = setupExistingInstall(fsMock, plugin.version);
     fsMock.failMove = (source, dest) => {
         if (source.indexOf('.zotero-wps-staging-') >= 0
                 && dest === target) {
@@ -277,8 +277,8 @@ test('installer restores previous add-in when moving the new copy fails', async 
 
 test('installer rolls back directory and registry files on registry failure', async () => {
     const fsMock = createMemoryFS();
-    const { dir, target, registries } = setupExistingInstall(fsMock);
     const { plugin } = loadPlugin(fsMock);
+    const { dir, target, registries } = setupExistingInstall(fsMock, plugin.version);
     let failed = false;
     fsMock.failWrite = p => {
         if (!failed && p.endsWith('/authwebsite.xml')) {
@@ -303,8 +303,8 @@ test('installer rolls back directory and registry files on registry failure', as
     assert.equal(installed, target);
     assert.equal(fsMock.files.get(target + '/a.txt').toString(), 'new');
     assert.deepEqual(transientEntries(fsMock), []);
-    assert.match(fsMock.files.get(dir + '/publish.xml').toString(),
-        /zotero-wps_0\.3\.0/);
+    assert.ok(fsMock.files.get(dir + '/publish.xml').toString()
+        .includes('zotero-wps_' + plugin.version));
     assert.match(fsMock.files.get(dir + '/authwebsite.xml').toString(),
         /name="zotero-wps"/);
 });

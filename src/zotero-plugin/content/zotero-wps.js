@@ -14,7 +14,7 @@ var ZoteroWPSGlobal = this;
 
 var ZoteroWPS = {
     id: null,
-    version: '0.3.0',
+    version: '0.3.1',
     rootURI: null,
     token: null,
     addonFiles: null,
