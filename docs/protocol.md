@@ -121,6 +121,13 @@ WPS 的 JS API 对象生命周期不可靠，且引文对话框打开期间用�
 
 代价是事务期间 WPS 界面无响应。如果长时间无响应，可以在 Zotero 设置中使用“强制重置卡住的事务”，然后重启 WPS。
 
+## Zotero 11 兼容性
+
+- Zotero 11 仍使用两参数端点处理器 `init(data, sendResponse)`；`/wps/*` 的异步回调式响应保持兼容。
+- 请求头保存在大小写无关的 `Zotero.Server.Headers` 代理中，CORS 通过 `handler.headers.origin` 读取 `Origin`。
+- Zotero 11 会校验 `Host` 头，只接受 `127.0.0.1`、`[::1]` 或 `localhost`（可带端口）；其他值会被拒绝（`400`，`Bad request` 或 `Invalid Host header`），且不会附加 CORS 头。WPS 与本地 Node 请求使用本地回环地址，满足该限制。
+- 插件声明的兼容范围为 `7.0`–`11.9.9`，官方更新清单仍为 `https://zw.ckern.cn/updates.json`。
+
 ## 重试、端口与错误分类
 
 WPS 加载项只在幂等端点上做有界自动重试（`/wps/ping`、`/wps/status`、`/wps/heartbeat`、`/wps/layout`、`/wps/reset`，最多 3 次）。`/wps/execCommand` 与 `/wps/respond` 属于事务请求，不会在原端口上盲目重放；只有确认 Zotero 已迁移到另一个可用端口时才允许重试一次。

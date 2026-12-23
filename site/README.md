@@ -149,4 +149,4 @@ site/
 - 中英文首页在 `</body>` 前加载自建统计；统计依赖 `Referer`，不要将 `Referrer-Policy` 改为 `no-referrer`。
 - 修改文案时请同时检查 `site/index.html` 和 `site/en/index.html`，保持功能、下载链接和捐赠说明一致。
 - 英文页使用 `../assets/`、`../config.js` 和 `../app.js`；`app.js` 从站点根读取 `/version.json`。
-- 站点文案里的“已验证”目前只适用于 Linux + WPS 12.1.2 + Zotero 10.0.11；Windows/macOS 保持 Beta 表述。
+- 站点文案里的“已验证”适用于 Linux + WPS 12.1.2 + Zotero 11.0（隔离运行时回归；10.0.11 做过端到端验证）；Windows/macOS 保持 Beta 表述。

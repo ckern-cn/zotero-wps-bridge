@@ -38,6 +38,8 @@ test('creates a Zotero update manifest for the current plugin', () => {
         zoteroApp.strict_min_version);
     assert.equal(addon.updates[0].applications.zotero.strict_max_version,
         zoteroApp.strict_max_version);
+    assert.equal(addon.updates[0].applications.zotero.strict_min_version, '7.0');
+    assert.equal(addon.updates[0].applications.zotero.strict_max_version, '11.9.9');
 });
 
 test('normalizes upper-case hashes', () => {

@@ -1,10 +1,10 @@
 {
   "version": "0.3.0",
-  "date": "2026-12-19",
+  "date": "2026-12-23",
   "xpi": "/downloads/zotero-wps-bridge-latest.xpi",
   "zip": "/downloads/zotero-wps-bridge-addon-latest.zip",
   "xpiVersioned": "/downloads/zotero-wps-bridge-0.3.0.xpi",
   "zipVersioned": "/downloads/zotero-wps-bridge-addon-0.3.0.zip",
-  "sha256": "sha256:e78762b2bb3ec73fff7ca2a594cc1990d7704c18718f256890f42f8cb1e2e354",
+  "sha256": "sha256:4c305663b4ca7fa5d66c8fba2748388adddabbea41559774647ce76e042b9515",
   "checksums": "/downloads/SHA256SUMS.txt"
 }

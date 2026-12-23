@@ -137,6 +137,9 @@ test('site configuration points at the official domain and downloadable files', 
 
 test('generated version and update manifests match the current release', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(
+        path.join(ROOT, 'src', 'zotero-plugin', 'manifest.json'), 'utf8'));
+    const zotero = manifest.applications.zotero;
     const version = JSON.parse(read('version.json'));
     const updates = JSON.parse(read('updates.json'));
     assert.equal(version.version, pkg.version);
@@ -148,6 +151,10 @@ test('generated version and update manifests match the current release', () => {
     assert.match(entry.update_link,
         /^https:\/\/zw\.ckern\.cn\/downloads\/zotero-wps-bridge-/);
     assert.match(entry.update_hash, /^sha256:[a-f0-9]{64}$/);
+    assert.equal(entry.applications.zotero.strict_min_version,
+        zotero.strict_min_version);
+    assert.equal(entry.applications.zotero.strict_max_version,
+        zotero.strict_max_version);
 });
 
 test('site build script enforces the real update URL', () => {

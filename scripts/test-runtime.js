@@ -296,6 +296,27 @@ async function main() {
             assert.equal(response.headers['access-control-allow-origin'], 'file://');
         });
 
+        await check('Zotero 11 Host validation accepts localhost and rejects other hosts', async () => {
+            const local = await request(port, 'GET', '/wps/ping', {
+                headers: {
+                    Host: 'localhost:' + port,
+                    Origin: 'null'
+                }
+            });
+            assert.equal(local.status, 200);
+            assert.equal(local.headers['access-control-allow-origin'], 'null');
+
+            const invalid = await request(port, 'GET', '/wps/ping', {
+                headers: {
+                    Host: 'evil.example',
+                    Origin: 'null'
+                }
+            });
+            assert.equal(invalid.status, 400);
+            assert.match(invalid.body, /Bad request|Invalid Host header/i);
+            assert.equal(invalid.headers['access-control-allow-origin'], undefined);
+        });
+
         await check('untrusted and non-WPS origins do not receive CORS headers', async () => {
             const evil = await request(port, 'GET', '/wps/ping', {
                 headers: { Origin: 'https://evil.example' }
@@ -322,15 +343,25 @@ async function main() {
             assert.match(response.headers['access-control-allow-methods'] || '', /POST/);
         });
 
-        await check('token enforcement rejects missing token on POST endpoints', async () => {
-            const response = await request(port, 'POST', '/wps/heartbeat', {
+        await check('token enforcement rejects missing and invalid tokens on POST endpoints', async () => {
+            const missing = await request(port, 'POST', '/wps/heartbeat', {
                 headers: {
                     Origin: 'null',
                     'Content-Type': 'application/json'
                 },
                 body: '{}'
             });
-            assert.equal(response.status, 403);
+            assert.equal(missing.status, 403);
+
+            const wrong = await request(port, 'POST', '/wps/heartbeat', {
+                headers: {
+                    Origin: 'null',
+                    'Content-Type': 'application/json',
+                    'X-Zotero-WPS-Token': 'not-the-token'
+                },
+                body: JSON.stringify({ token: 'not-the-token' })
+            });
+            assert.equal(wrong.status, 403);
         });
 
         await check('heartbeat, status, reset, and input validation work with token', async () => {

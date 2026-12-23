@@ -35,13 +35,13 @@ XPI 下载页  -> 用户首次安装时使用（可选）
       "id": "zotero-wps@wps-zotero",
       "update_url": "https://example.com/zotero-wps-bridge/updates.json",
       "strict_min_version": "7.0",
-      "strict_max_version": "10.9.9"
+      "strict_max_version": "11.9.9"
     }
   }
 }
 ```
 
-> Zotero 10 要求 `applications.zotero.update_url` 必须存在，否则插件会被判定为损坏并拒绝安装。仓库中的 `.invalid` 地址只是本地构建占位符；正式发布必须通过 `UPDATE_URL` 覆盖。
+> Zotero 10+ 要求 `applications.zotero.update_url` 必须存在，否则插件会被判定为损坏并拒绝安装。仓库中的 `.invalid` 地址只是本地构建占位符；正式发布必须通过 `UPDATE_URL` 覆盖。
 >
 > 插件 ID 保持 `zotero-wps@wps-zotero` 不变。Zotero 以 ID 识别插件，修改 ID 会导致已安装版本无法自动升级；仓库名、显示名和 XPI 文件名可以独立修改。
 
@@ -61,7 +61,7 @@ Zotero 7+ 使用 JSON 更新清单（替代旧版 `update.rdf`）：
           "applications": {
             "zotero": {
               "strict_min_version": "7.0",
-              "strict_max_version": "10.9.9"
+              "strict_max_version": "11.9.9"
             }
           }
         }
@@ -74,7 +74,7 @@ Zotero 7+ 使用 JSON 更新清单（替代旧版 `update.rdf`）：
 - `version` 必须大于用户当前版本。
 - `update_link` 必须是可直接下载的 `.xpi`。
 - `update_hash` 建议提供，格式为 `sha256:<hex>`；浏览器会校验 XPI 完整性。
-- `applications.zotero.strict_min_version` / `strict_max_version` 必须包含目标 Zotero 版本，否则更新会被跳过。
+- `applications.zotero.strict_min_version` / `strict_max_version` 必须包含目标 Zotero 版本，否则更新会被跳过。Zotero 11 稳定版同样执行该范围检查；本插件当前范围为 `7.0`–`11.9.9`。
 
 ## 本项目已内置生成支持
 
@@ -98,7 +98,7 @@ UPDATE_LINK='https://example.com/zotero-wps-bridge/releases/zotero-wps-bridge-0.
 npm run build
 ```
 
-不设置这些环境变量时，XPI 会保留源码中的 `.invalid` 占位 `update_url`（用于通过 Zotero 10 的安装校验），也不会生成 `updates.json`，因此无法自动更新，只能手动安装新版 XPI。正式发布必须设置 `UPDATE_URL`。
+不设置这些环境变量时，XPI 会保留源码中的 `.invalid` 占位 `update_url`（用于通过 Zotero 10+ 的安装校验），也不会生成 `updates.json`，因此无法自动更新，只能手动安装新版 XPI。正式发布必须设置 `UPDATE_URL`。
 
 ## 托管方案
 

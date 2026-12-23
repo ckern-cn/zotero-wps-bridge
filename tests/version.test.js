@@ -35,14 +35,27 @@ test('version is synchronized across build metadata and runtime fallbacks', () =
 
 test('plugin identity and Zotero compatibility range stay stable', () => {
     assert.equal(zoteroApp.id, 'zotero-wps@wps-zotero');
-    assert.match(zoteroApp.strict_min_version, /^\d+\.\d+(\.\d+)?$/);
-    assert.match(zoteroApp.strict_max_version, /^\d+\.\d+(\.\d+)?$/);
+    assert.equal(zoteroApp.strict_min_version, '7.0');
+    assert.equal(zoteroApp.strict_max_version, '11.9.9');
 
-    const numeric = value => value.split('.').map(Number);
-    const min = numeric(zoteroApp.strict_min_version);
-    const max = numeric(zoteroApp.strict_max_version);
-    assert.ok(min[0] <= 7, 'plugin should still support Zotero 7');
-    assert.ok(max[0] >= 7, 'plugin must declare a usable maximum version');
+    const compareVersions = (left, right) => {
+        const a = left.split('.').map(Number);
+        const b = right.split('.').map(Number);
+        for (let i = 0; i < Math.max(a.length, b.length); i++) {
+            const diff = (a[i] || 0) - (b[i] || 0);
+            if (diff) {
+                return diff;
+            }
+        }
+        return 0;
+    };
+    const withinRange = value => compareVersions(value, zoteroApp.strict_min_version) >= 0
+        && compareVersions(value, zoteroApp.strict_max_version) <= 0;
+    assert.ok(withinRange('7.0'), 'plugin should still support Zotero 7');
+    assert.ok(withinRange('10.0.11'), 'plugin should still support Zotero 10');
+    assert.ok(withinRange('11.0'), 'plugin must support Zotero 11');
+    assert.ok(withinRange('11.9.9'), 'Zotero 11 compatibility range');
+    assert.equal(withinRange('12.0'), false, 'future unsupported major version');
 });
 
 test('update_url is an HTTPS JSON manifest URL', () => {

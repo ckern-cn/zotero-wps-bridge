@@ -103,7 +103,7 @@ test('uninstalling the Zotero plugin also cleans up the WPS add-in', () => {
     assert.match(bootstrap, /ZoteroWPS\.uninstall\(\)/);
 });
 
-test('request origin is read from the legacy property and from Zotero 10 headers', () => {
+test('request origin is read from the legacy property and from Zotero 10+ headers', () => {
     const plugin = loadPlugin();
     assert.equal(plugin.getRequestOrigin({ origin: 'null' }), 'null');
     assert.equal(plugin.getRequestOrigin({ headers: { origin: 'null' } }), 'null');
@@ -111,7 +111,7 @@ test('request origin is read from the legacy property and from Zotero 10 headers
     assert.equal(plugin.getRequestOrigin(null), '');
 });
 
-test('CORS headers are emitted for Zotero 10 handlers that only expose headers.origin', () => {
+test('CORS headers are emitted for Zotero 10+ handlers that only expose headers.origin', () => {
     function RequestHandler() {}
     RequestHandler.prototype._generateResponse = function (status, contentTypeOrHeaders, body) {
         let response = 'HTTP/1.0 ' + status + ' OK\r\n';
@@ -163,4 +163,114 @@ test('CORS headers are emitted for Zotero 10 handlers that only expose headers.o
         /Access-Control-Allow-Origin/);
 
     plugin.unpatchServer();
+});
+
+test('Zotero 11 case-insensitive Headers proxy supplies origin for CORS', () => {
+    // Mirrors Zotero.Server.Headers in Zotero 10/11: lowercase property
+    // names on the target with a case-insensitive Proxy wrapper.
+    class Headers {
+        constructor() {
+            return new Proxy(this, {
+                get(target, name, receiver) {
+                    if (typeof name !== 'string') {
+                        return Reflect.get(target, name, receiver);
+                    }
+                    return Reflect.get(target, name.toLowerCase(), receiver);
+                },
+                has(target, name, receiver) {
+                    if (typeof name !== 'string') {
+                        return Reflect.has(target, name, receiver);
+                    }
+                    return Reflect.has(target, name.toLowerCase(), receiver);
+                },
+                set(target, name, value, receiver) {
+                    if (typeof name !== 'string') {
+                        return Reflect.set(target, name, value, receiver);
+                    }
+                    return Reflect.set(target, name.toLowerCase(), value, receiver);
+                }
+            });
+        }
+    }
+
+    function RequestHandler() {}
+    RequestHandler.prototype._generateResponse = function (status, contentTypeOrHeaders, body) {
+        let response = 'HTTP/1.0 ' + status + ' OK\r\n';
+        if (contentTypeOrHeaders) {
+            response += 'Content-Type: ' + contentTypeOrHeaders + '\r\n';
+        }
+        if (body) {
+            response += '\r\n' + body;
+        }
+        else {
+            response += 'Content-Length: 0\r\n\r\n';
+        }
+        return response;
+    };
+
+    const plugin = loadPlugin({
+        Zotero: {
+            logError: () => {},
+            Server: { RequestHandler, Headers }
+        }
+    });
+    const headers = new Headers();
+    headers.Origin = 'null';
+    assert.equal(headers.origin, 'null');
+    assert.equal(plugin.getRequestOrigin({ headers }), 'null');
+
+    plugin.patchServer();
+    const handler = new RequestHandler();
+    handler.pathname = '/wps/ping';
+    handler.headers = headers;
+    const response = RequestHandler.prototype._generateResponse.call(handler, 200);
+    assert.match(response, /Access-Control-Allow-Origin: null\r\n/);
+    assert.match(response, /Access-Control-Allow-Headers: Content-Type, X-Zotero-WPS-Token\r\n/);
+    plugin.unpatchServer();
+});
+
+test('Zotero 11 two-argument endpoint handlers enforce tokens and closing state', () => {
+    const endpoints = {};
+    const zotero = {
+        logError: () => {},
+        version: '11.0',
+        Server: { Endpoints: endpoints, port: 23119 },
+        HTTPIntegrationClient: { inProgress: false }
+    };
+    const plugin = loadPlugin({ Zotero: zotero });
+    plugin.token = 't'.repeat(64);
+    plugin.registerEndpoints();
+
+    const invoke = (path, data) => {
+        let response = null;
+        new endpoints[path]().init(data, (status, headers, body) => {
+            response = { status, headers, body };
+        });
+        return response;
+    };
+
+    const ping = invoke('/wps/ping', '');
+    assert.equal(ping.status, 200);
+    const pingBody = JSON.parse(ping.body);
+    assert.equal(pingBody.ok, true);
+    assert.equal(pingBody.zoteroVersion, '11.0');
+    assert.equal(pingBody.tokenRequired, true);
+
+    assert.equal(invoke('/wps/heartbeat', JSON.stringify({ token: 'bad' })).status, 403);
+    assert.equal(invoke('/wps/heartbeat', JSON.stringify({ token: plugin.token })).status, 200);
+    assert.equal(plugin._heartbeatSeen, true);
+    assert.equal(invoke('/wps/reset', JSON.stringify({ token: 'bad' })).status, 403);
+    assert.equal(invoke('/wps/execCommand', JSON.stringify({ token: plugin.token })).status, 400);
+
+    zotero.HTTPIntegrationClient.inProgress = true;
+    assert.equal(invoke('/wps/execCommand', JSON.stringify({
+        token: plugin.token,
+        command: 'Document.complete',
+        docId: 'doc-1'
+    })).status, 503);
+    zotero.HTTPIntegrationClient.inProgress = false;
+    assert.equal(invoke('/wps/respond', JSON.stringify({ token: plugin.token })).status, 409);
+
+    plugin._closed = true;
+    assert.equal(invoke('/wps/heartbeat', JSON.stringify({ token: plugin.token })).status, 503);
 });

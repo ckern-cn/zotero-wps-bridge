@@ -164,7 +164,7 @@ npm run build:site
 
 ### 自动更新
 
-> 源码中的 `update_url` 是 `.invalid` 占位地址，仅用于让本地构建可以通过 Zotero 10 的安装校验。正式发布必须设置 `UPDATE_URL`，否则不会产生可用的自动更新。
+> 源码中的 `update_url` 是 `.invalid` 占位地址，仅用于让本地构建可以通过 Zotero 10+ 的安装校验。正式发布必须设置 `UPDATE_URL`，否则不会产生可用的自动更新。
 
 不需要自己的服务器，静态 HTTPS 托管即可（GitHub Pages、GitHub Releases、Cloudflare Pages、对象存储或现有 Nginx）：
 
@@ -237,7 +237,7 @@ CODE_OF_CONDUCT.md          # 行为准则
 
 - 不支持“书签（Bookmarks）”存储模式；当前仅使用域（Fields）。
 - 富文本输出使用 HTML → WPS 转换，复杂 CSS、部分背景/字体样式与 Word 的 RTF 输出不完全一致。
-- WPS JavaScript API 在不同平台/版本上存在差异；本项目在 WPS 12.1.2（Linux）与 Zotero 10.0.11 上做过端到端验证，Windows/macOS 仍需实机验证。
+- WPS JavaScript API 在不同平台/版本上存在差异；本项目在 WPS 12.1.2（Linux）与 Zotero 11.0 上完成隔离运行时验证，并保留 Zotero 10.0.11 的端到端验证结果；Windows/macOS 仍需实机验证。
 - 大文档（数百至上千条引文）下，域索引查找可能变慢。
 - 撤销/重做、修订模式、受保护文档、页眉页脚/文本框中的域尚未专项验证。
 - “自动”语言模式以 Zotero 的界面语言为准（这样 Zotero 设置面板与 WPS 功能区保持一致）；如需 WPS 使用不同语言，请显式选择。

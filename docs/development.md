@@ -5,7 +5,7 @@
 ## 环境
 
 - Node.js 18+
-- Zotero 7+（本项目在 Zotero 10.0.11 上验证）
+- Zotero 7–11.9.9（本项目已在 Zotero 11.0 上通过运行时回归，此前在 10.0.11 上端到端验证）
 - WPS Office 12+（本项目在 WPS 12.1.2 Linux 版上验证）
 - Linux / Windows / macOS
 
@@ -106,10 +106,11 @@ npm test
 - 三套 Ribbon 的按钮/分组 ID、文案、图标与 `ribbonKeys` 一致性
 - 设置页翻译键、元素 ID、语言/布局选项与危险操作确认
 - 版本号、插件 ID、兼容版本范围与 `update_url` 元数据
+- Zotero 11 兼容性：`7.0`–`11.9.9` 范围、大小写无关请求头代理、双参数端点分发、令牌校验与关闭状态
 - 文档中的相对链接与当前版本号
 - 静态官网的域名、下载挂钩、资源引用和更新地址检查
 
-真实 Zotero 运行时回归（使用临时 profile/data 目录启动隔离实例，验证 HTTP 端点、CORS、令牌、心跳和关闭清理，需要本机安装 Zotero）：
+真实 Zotero 运行时回归（使用临时 profile/data 目录启动隔离实例，验证 HTTP 端点、CORS、Host 校验、令牌、心跳和关闭清理，需要本机安装 Zotero；已在 Zotero 11.0 上通过 20 项检查）：
 
 ```bash
 npm run test:runtime
@@ -118,6 +119,8 @@ ZOTERO_BIN=/opt/zotero/zotero-bin npm run test:runtime
 ```
 
 `test:runtime` 会先构建插件到临时目录，再以 `--profile <临时目录> --new-instance` 启动 Zotero；测试完成后自动清理临时文件，失败时会保留调试目录和 Zotero 日志尾部。该测试默认使用 Linux 显示环境；无桌面环境时可配合 Xvfb/Xephyr 运行。
+
+Zotero 11 稳定版按 `strict_max_version` 强制检查兼容范围；当前声明为 `7.0`–`11.9.9`。不要提前声明尚未测试的 Zotero 主版本，否则插件可能被禁用。
 
 人工 GUI 回归请使用 [`gui-test-checklist.md`](gui-test-checklist.md)。Gitee 仍是主仓库；GitHub 只读镜像仓库中的 `.github/workflows/release.yml` 会在推送 `v*` 标签时构建并发布 GitHub Release 资产（供 Zotero 社区收录和镜像下载）。不要把官网更新源改成 GitHub。
 

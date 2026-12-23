@@ -5,11 +5,11 @@
         {
           "version": "0.3.0",
           "update_link": "https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.0.xpi",
-          "update_hash": "sha256:e78762b2bb3ec73fff7ca2a594cc1990d7704c18718f256890f42f8cb1e2e354",
+          "update_hash": "sha256:4c305663b4ca7fa5d66c8fba2748388adddabbea41559774647ce76e042b9515",
           "applications": {
             "zotero": {
               "strict_min_version": "7.0",
-              "strict_max_version": "10.9.9"
+              "strict_max_version": "11.9.9"
             }
           }
         }

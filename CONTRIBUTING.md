@@ -47,7 +47,7 @@ dist/SHA256SUMS.txt
 ## 代码风格
 
 - 使用 4 个空格缩进，保持与现有文件一致。
-- 兼容 Zotero 7+ 的启动式插件环境，以及 WPS 的 JavaScript API。
+- 兼容 Zotero 7–11 的启动式插件环境，以及 WPS 的 JavaScript API。
 - 不引入新的运行时依赖；如确有必要，请先在 issue 中讨论。
 - 修改共享协议（`src/shared/`）时，同步更新 `tests/`。
 - 修改界面文案时，同时更新 `en-US`、`zh-CN`、`zh-TW` 三种语言。
