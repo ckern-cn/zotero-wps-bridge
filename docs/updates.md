@@ -165,6 +165,22 @@ location /zotero-wps/ {
 - 自动下载/安装行为受 Zotero/Firefox 的插件更新偏好影响；企业环境可能通过策略禁用自动更新。
 - 更新后可能需要重启 Zotero；WPS 加载项会在 Zotero 下次启动时自动同步到 WPS 目录。
 
+### 插件启动后的自动检查与提示
+
+除 AddonManager 外，插件自身会在 Zotero 启动稳定后（约 5 秒）检查一次新版本，并用非模态通知提醒，不会打断启动或写作：
+
+- **只请求官方源**：自动检查仅访问 `https://zw.ckern.cn/updates.json`，超时 8 秒；不会在自动检查时访问第三方镜像。
+- **频率限制**：最多每 24 小时自动请求一次；同一新版本只弹出一次右下角通知。
+- **离线静默**：网络不可用、超时、清单异常或离线启动时不提示错误，不影响 Zotero 和 WPS 使用。
+- **右下角通知**：显示新版本与当前版本，提供“查看更新”（打开对应语言的官网下载区）和“稍后”（关闭通知）；约 10 秒后自动消失，鼠标悬停时暂停。
+- **设置页提示条**：发现新版本后在 Zotero 设置 → WPS 顶部持续显示提示条，提供“查看更新”和“忽略此版本”；忽略仅针对该版本，后续版本仍会提示。
+- **不静默安装**：自动提示只告知并打开发布页，不会替用户下载或安装 XPI；真正升级仍由用户确认或 Zotero AddonManager 完成。
+- **手动检查不受限**：设置页“检查更新”仍可随时点击，继续使用官方 / Gitee / GitHub raw 三源回退并立即给出结果。
+- **可关闭**：设置页取消勾选“启动 Zotero 时自动检查插件更新”即可关闭自动请求（`zotero-wps.autoUpdateCheck`，默认开启）。
+- **安全校验**：设置页“查看更新”固定打开官方 `https://zw.ckern.cn/#download`（英文界面为 `/en/#download`）；清单中的更新链接只接受官方域名和项目 Gitee/GitHub 仓库地址，其他链接回退到官网下载区。
+
+相关 Zotero 偏好：`zotero-wps.autoUpdateCheck`、`zotero-wps.updateLastCheck`（Unix 秒）、`zotero-wps.updateLatest`、`zotero-wps.updateUrl`、`zotero-wps.updateIgnoredVersion`、`zotero-wps.updateNotifiedVersion`。
+
 ## 发版检查清单
 
 1. 修改 `package.json` 的 `version`（必须大于旧版本），同步 `src/zotero-plugin/manifest.json`、`src/zotero-plugin/content/zotero-wps.js`、`src/wps-addon/js/config.js`、`src/wps-addon/js/app.js` 回退值和 `CHANGELOG.md`；`npm test` 会检查这些位置是否一致。

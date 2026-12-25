@@ -365,6 +365,17 @@ Zotero 版本为准**；改完后在 WPS 点 **刷新**（第 11 节）按样式
     { "path": "…/jsaddons", "installedVersion": "0.3.1", "partialVersion": null, "expectedVersion": "0.3.1" }
   ],
   "autoInstall": true,
+  "autoUpdateCheck": true,
+  "update": {
+    "enabled": true,
+    "current": "0.3.1",
+    "latest": "",
+    "url": "",
+    "newer": false,
+    "available": false,
+    "ignored": false,
+    "lastCheck": 1764800000
+  },
   "keepDialogRaised": true,
   "ribbonLayout": "current",
   "tokenMasked": "abc123…wxyz",
@@ -388,6 +399,20 @@ Zotero 版本为准**；改完后在 WPS 点 **刷新**（第 11 节）按样式
 
 ## 14. 更新检查
 
+### 启动后自动检查并提示
+
+Zotero 启动约 5 秒后，插件会自动检查一次新版本：
+
+- 只请求官方 **`https://zw.ckern.cn/updates.json`**（超时 8 秒）。
+- 最多每 24 小时自动请求一次；离线、超时或清单异常时**静默跳过**。
+- 发现新版本时显示**右下角非模态通知**：新版本 / 当前版本 +「查看更新」「稍后」，约 10 秒自动消失，鼠标悬停暂停，不抢占焦点。
+- 同时与**设置页顶部提示条**保持一致，提示条提供「查看更新」和「忽略此版本」；忽略只跳过当前新版本。
+- 同一新版本只自动通知一次。
+- **不会静默下载或安装 XPI**；「查看更新」打开官网下载区（中文 `/`，英文 `/en/`，锚点 `#download`）。
+- 设置页取消勾选 **启动 Zotero 时自动检查插件更新**（`zwps-auto-update-check`，默认开）可关闭自动检查。
+
+### 手动检查（不受 24 小时限制）
+
 Zotero 设置页点 **检查更新**（`Check for updates`）：
 
 - 版本来源**三源回退**：
@@ -396,6 +421,7 @@ Zotero 设置页点 **检查更新**（`Check for updates`）：
   3. `https://raw.githubusercontent.com/ckern-cn/zotero-wps-bridge/main/site/updates.json`
 - 自动更新固定指向 **https://zw.ckern.cn/updates.json**。
 - 报告 `current` / `latest` / `newer`；给出下载页与**下载 `.xpi`** 链接。
+- 清单中的链接只接受官方域名及项目 Gitee/GitHub 仓库地址；异常链接回退到官网下载区。
 - **不静默下载安装**（你手动装 `.xpi`；或由 Zotero 处理签名包）。
 - WPS 侧「Zotero WPS Bridge」帮助里也有检查更新入口；失败时给出原因，可重试。
 
@@ -430,7 +456,9 @@ Zotero 设置页 **WPS 功能区布局**，或 WPS「文档设置」，切换后
 - **状态**（`zwps-status`）+ **端口**（`zwps-port`）+ **访问令牌**（`zwps-token`，**重置令牌** `zwps-reset-token`，重置后需重装加载项并重启 WPS）+ **安装位置**（`zwps-paths`）。
 - **复制诊断信息**（`zwps-diagnostics`）+ **复制诊断**提示（`zwps-diagnostics-hint`）。
 - **检查更新**（`zwps-check-updates`）/ **强制重连**（`zwps-force-reset`）。
+- **新版本提示条**（`zwps-update-banner`）：发现新版本时置顶显示「查看更新」「忽略此版本」（`zwps-update-view` / `zwps-update-ignore`）。
 - **自动检查并更新 WPS 加载项**（`zwps-autoinstall`，默认开）。
+- **启动时自动检查插件更新**（`zwps-auto-update-check`，`zotero-wps.autoUpdateCheck`，默认开；只检查官方 `updates.json`，失败静默）。
 - **对话框保持置顶 / 前台**（`zwps-keep-raised`，`keepDialogRaised`，默认开）。
 - **界面语言**（`zwps-language`：**自动 / en-US / zh-CN / zh-TW**，即 自动 / English / 简体中文 / 繁體中文）。
 - **功能区布局**（`zwps-ribbon-layout`：**当前 / EndNote / Zotero**；切换后重写加载项，**重启 WPS**）。
@@ -525,11 +553,13 @@ Zotero 设置页 **WPS 功能区布局**，或 WPS「文档设置」，切换后
 端点 `/wps/ping` `/wps/status` `/wps/execCommand` `/wps/respond` `/wps/foreground` `/wps/layout` `/wps/uninstall`；token。
 
 **Zotero 偏好**（`extensions.zotero.*`）：`zotero-wps.token`、`zotero-wps.autoInstall`、
-`zotero-wps.ribbonLayout`、`zotero-wps.locale`、`zotero-wps.port`、`zotero-wps.locale`。
+`zotero-wps.autoUpdateCheck`、`zotero-wps.updateLastCheck`、`zotero-wps.updateLatest`、
+`zotero-wps.updateUrl`、`zotero-wps.updateIgnoredVersion`、`zotero-wps.updateNotifiedVersion`、
+`zotero-wps.ribbonLayout`、`zotero-wps.locale`、`zotero-wps.port`。
 
 **心跳**：5s / 30s forceReset。**对话框队列**：一次一个，串行，不叠加。
 
-**更新**：`https://zw.ckern.cn/updates.json` + Gitee / GitHub raw 回退。
+**更新**：自动检查仅 `https://zw.ckern.cn/updates.json` + 启动后约 5 秒 / 24 小时一次 / 离线静默；手动检查走官方 + Gitee / GitHub raw 回退。
 
 **源码结构**（见 `docs/architecture.md`）：
 

@@ -153,6 +153,25 @@
         }
     }
 
+    function renderUpdateBanner(update) {
+        const banner = el('zwps-update-banner');
+        if (!banner) {
+            return;
+        }
+        if (!update || !update.available) {
+            banner.setAttribute('hidden', 'hidden');
+            return;
+        }
+        setText('zwps-update-banner-title',
+            T('zotero.update.notificationTitle'));
+        setText('zwps-update-banner-message',
+            T('zotero.update.notificationBody', {
+                version: update.latest,
+                current: update.current
+            }));
+        banner.removeAttribute('hidden');
+    }
+
     function applyStaticText() {
         setText('zwps-title', T('zotero.prefs.title'));
         setText('zwps-intro', T('zotero.prefs.intro'));
@@ -169,7 +188,11 @@
         setText('zwps-diagnostics', T('zotero.prefs.diagnostics'));
         setText('zwps-check-updates', T('zotero.prefs.checkUpdates'));
         setText('zwps-force-reset', T('zotero.prefs.forceReset'));
+        setText('zwps-update-banner-title', T('zotero.update.notificationTitle'));
+        setText('zwps-update-view', T('zotero.update.view'));
+        setText('zwps-update-ignore', T('zotero.prefs.ignoreUpdate'));
         setText('zwps-autoinstall-text', T('zotero.prefs.autoInstall'));
+        setText('zwps-auto-update-check-text', T('zotero.prefs.autoUpdateCheck'));
         setText('zwps-keep-raised-text', T('zotero.prefs.keepDialogRaised'));
         setText('zwps-language-label', T('zotero.prefs.language'));
         setText('zwps-ribbon-layout-label', T('zotero.prefs.ribbonLayout'));
@@ -343,6 +366,12 @@
             if (checkbox) {
                 checkbox.checked = !!status.autoInstall;
             }
+            const autoUpdateCheck = el('zwps-auto-update-check');
+            if (autoUpdateCheck) {
+                const update = status.update || {};
+                autoUpdateCheck.checked = update.enabled !== false;
+            }
+            renderUpdateBanner(status.update || null);
             const keepRaised = el('zwps-keep-raised');
             if (keepRaised) {
                 keepRaised.checked = status.keepDialogRaised !== false;
@@ -499,6 +528,12 @@
                 checkUpdates.disabled = true;
                 try {
                     const info = await p.checkForUpdates();
+                    if (typeof p.recordUpdateInfo === 'function') {
+                        p.recordUpdateInfo(info);
+                    }
+                    if (typeof p.getUpdateState === 'function') {
+                        renderUpdateBanner(p.getUpdateState());
+                    }
                     const message = info.newer
                         ? T('zotero.prefs.updateAvailable', {
                             version: info.latest,
@@ -520,10 +555,44 @@
             });
         }
 
+        const updateView = el('zwps-update-view');
+        if (updateView) {
+            updateView.addEventListener('click', function () {
+                const p = plugin();
+                if (p && typeof p.openUpdatePage === 'function') {
+                    p.openUpdatePage();
+                }
+            });
+        }
+
+        const updateIgnore = el('zwps-update-ignore');
+        if (updateIgnore) {
+            updateIgnore.addEventListener('click', function () {
+                const p = plugin();
+                if (p && typeof p.ignoreUpdateVersion === 'function') {
+                    p.ignoreUpdateVersion();
+                }
+                if (p && typeof p.getUpdateState === 'function') {
+                    renderUpdateBanner(p.getUpdateState());
+                }
+                else {
+                    renderUpdateBanner(null);
+                }
+            });
+        }
+
         const autoInstall = el('zwps-autoinstall');
         if (autoInstall) {
             autoInstall.addEventListener('change', function () {
                 Zotero.Prefs.set('zotero-wps.autoInstall', !!autoInstall.checked);
+            });
+        }
+
+        const autoUpdateCheck = el('zwps-auto-update-check');
+        if (autoUpdateCheck) {
+            autoUpdateCheck.addEventListener('change', function () {
+                Zotero.Prefs.set('zotero-wps.autoUpdateCheck',
+                    !!autoUpdateCheck.checked);
             });
         }
 

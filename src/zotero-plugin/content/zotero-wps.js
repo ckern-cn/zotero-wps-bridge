@@ -12,6 +12,15 @@
 
 var ZoteroWPSGlobal = this;
 
+var ZOTERO_WPS_UPDATE_URLS = [
+    'https://zw.ckern.cn/updates.json',
+    'https://gitee.com/ckern/zotero-wps-bridge/raw/main/site/updates.json',
+    'https://raw.githubusercontent.com/ckern-cn/zotero-wps-bridge/main/site/updates.json'
+];
+var ZOTERO_WPS_UPDATE_CHECK_DELAY = 5000;
+var ZOTERO_WPS_UPDATE_CHECK_INTERVAL = 24 * 60 * 60 * 1000;
+var ZOTERO_WPS_UPDATE_NOTIFICATION_TIMEOUT = 10000;
+
 var ZoteroWPS = {
     id: null,
     version: '0.3.1',
@@ -68,6 +77,10 @@ var ZoteroWPS = {
     _menuTimer: null,
     _prefPaneRetry: null,
     _prefPaneRetries: 0,
+    _updateTimer: null,
+    _updateInfo: null,
+    _updateNotification: null,
+    _updateNotificationTimer: null,
     _windows: new WeakSet(),
 
     startup: function (data) {
@@ -89,6 +102,7 @@ var ZoteroWPS = {
         this.translator = this.i18n
             ? this.i18n.createTranslator(this.getZoteroLocale(), this.getZoteroLocale())
             : null;
+        this.loadUpdateInfo();
 
         this.loadAddonBundle();
         this.applyForegroundActivation();
@@ -123,6 +137,14 @@ var ZoteroWPS = {
                 Zotero.logError(e);
             }
         }, 1000);
+
+        // Check the official update manifest after Zotero has settled. Network
+        // failures and offline starts stay silent; the manual check remains
+        // immediate and unaffected.
+        this._updateTimer = setTimeout(function () {
+            self._updateTimer = null;
+            self.trackTask(self.autoCheckForUpdates());
+        }, ZOTERO_WPS_UPDATE_CHECK_DELAY);
     },
 
     trackTask: function (task) {
@@ -206,6 +228,11 @@ var ZoteroWPS = {
             clearTimeout(this._prefPaneRetry);
             this._prefPaneRetry = null;
         }
+        if (this._updateTimer) {
+            clearTimeout(this._updateTimer);
+            this._updateTimer = null;
+        }
+        this.closeUpdateNotification();
         const self = this;
         this._shutdownPromise = this.waitForInflight(5000).then(function () {
             self.restoreKeepDialogRaised();
@@ -2046,13 +2073,347 @@ var ZoteroWPS = {
         }
     },
 
-    checkForUpdates: async function () {
+    getUpdatePageUrl: function () {
+        const locale = this.getLocale ? this.getLocale() : 'en-US';
+        return locale === 'en-US'
+            ? 'https://zw.ckern.cn/en/#download'
+            : 'https://zw.ckern.cn/#download';
+    },
+
+    sanitizeUpdateUrl: function (url) {
+        if (typeof url !== 'string' || !url.trim()) {
+            return '';
+        }
+        try {
+            const parsed = new URL(url.trim());
+            if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+                return '';
+            }
+            const host = parsed.hostname.toLowerCase();
+            const path = parsed.pathname || '';
+            if (host === 'zw.ckern.cn') {
+                return parsed.href;
+            }
+            if (host === 'gitee.com'
+                    && path.indexOf('/ckern/zotero-wps-bridge/') === 0) {
+                return parsed.href;
+            }
+            if (host === 'github.com'
+                    && path.indexOf('/ckern-cn/zotero-wps-bridge/') === 0) {
+                return parsed.href;
+            }
+            if (host === 'raw.githubusercontent.com'
+                    && path.indexOf('/ckern-cn/zotero-wps-bridge/') === 0) {
+                return parsed.href;
+            }
+        }
+        catch (e) {}
+        return '';
+    },
+
+    loadUpdateInfo: function () {
+        let latest = '';
+        let url = '';
+        try {
+            latest = String(Zotero.Prefs.get('zotero-wps.updateLatest') || '').trim();
+            url = this.sanitizeUpdateUrl(Zotero.Prefs.get('zotero-wps.updateUrl') || '');
+        }
+        catch (e) {}
+        if (latest && /^[0-9]+(?:\.[0-9]+){0,3}$/.test(latest)
+                && this.compareVersions(latest, this.version) > 0) {
+            this._updateInfo = {
+                current: this.version,
+                latest: latest,
+                url: url,
+                newer: true
+            };
+        }
+        else {
+            this._updateInfo = null;
+        }
+        return this._updateInfo;
+    },
+
+    recordUpdateInfo: function (info) {
+        const latest = info && info.latest ? String(info.latest).trim() : '';
+        const newer = !!latest && /^[0-9]+(?:\.[0-9]+){0,3}$/.test(latest)
+            && this.compareVersions(latest, this.version) > 0;
+        if (newer) {
+            const url = this.sanitizeUpdateUrl(info.url || '');
+            this._updateInfo = {
+                current: this.version,
+                latest: latest,
+                url: url,
+                newer: true
+            };
+            Zotero.Prefs.set('zotero-wps.updateLatest', latest);
+            Zotero.Prefs.set('zotero-wps.updateUrl', url);
+        }
+        else {
+            this._updateInfo = null;
+            Zotero.Prefs.set('zotero-wps.updateLatest', '');
+            Zotero.Prefs.set('zotero-wps.updateUrl', '');
+        }
+        Zotero.Prefs.set('zotero-wps.updateLastCheck', Math.floor(Date.now() / 1000));
+        return this._updateInfo;
+    },
+
+    getUpdateState: function () {
+        const info = this._updateInfo;
+        const newer = !!(info && info.newer
+            && this.compareVersions(info.latest, this.version) > 0);
+        let enabled = true;
+        let lastCheck = 0;
+        let ignoredVersion = '';
+        try {
+            enabled = Zotero.Prefs.get('zotero-wps.autoUpdateCheck') !== false;
+            lastCheck = Number(Zotero.Prefs.get('zotero-wps.updateLastCheck')) || 0;
+            ignoredVersion = String(
+                Zotero.Prefs.get('zotero-wps.updateIgnoredVersion') || '');
+        }
+        catch (e) {}
+        const ignored = newer && ignoredVersion === info.latest;
+        return {
+            enabled: enabled,
+            current: this.version,
+            latest: newer ? info.latest : '',
+            url: newer ? info.url : '',
+            newer: newer,
+            available: newer && !ignored,
+            ignored: ignored,
+            lastCheck: lastCheck
+        };
+    },
+
+    ignoreUpdateVersion: function () {
+        const state = this.getUpdateState();
+        if (!state.newer) {
+            return false;
+        }
+        Zotero.Prefs.set('zotero-wps.updateIgnoredVersion', state.latest);
+        this.closeUpdateNotification();
+        return true;
+    },
+
+    openUpdatePage: function () {
+        const url = this.getUpdatePageUrl();
+        this.closeUpdateNotification();
+        try {
+            Zotero.launchURL(url);
+            return true;
+        }
+        catch (e) {
+            Zotero.logError(e);
+            return false;
+        }
+    },
+
+    closeUpdateNotification: function () {
+        if (this._updateNotificationTimer) {
+            clearTimeout(this._updateNotificationTimer);
+            this._updateNotificationTimer = null;
+        }
+        if (this._updateNotification) {
+            try {
+                if (this._updateNotification.parentNode) {
+                    this._updateNotification.parentNode.removeChild(
+                        this._updateNotification);
+                }
+            }
+            catch (e) {}
+            this._updateNotification = null;
+        }
+    },
+
+    showUpdateNotification: function (info) {
+        if (this._closed || !info || !info.newer || !info.latest) {
+            return false;
+        }
+        const state = this.getUpdateState();
+        if (!state.available || state.latest !== info.latest) {
+            return false;
+        }
+        let notified = '';
+        try {
+            notified = String(
+                Zotero.Prefs.get('zotero-wps.updateNotifiedVersion') || '');
+        }
+        catch (e) {}
+        if (notified === info.latest) {
+            return false;
+        }
+        let win = null;
+        try {
+            win = Zotero.getMainWindow && Zotero.getMainWindow();
+        }
+        catch (e) {}
+        if (!win || !win.document) {
+            return false;
+        }
+        const doc = win.document;
+        if (!doc.documentElement || typeof doc.createElementNS !== 'function') {
+            return false;
+        }
+
+        this.closeUpdateNotification();
+        const htmlNS = 'http://www.w3.org/1999/xhtml';
+        const make = function (tag, text) {
+            const node = doc.createElementNS(htmlNS, tag);
+            if (text != null) {
+                node.textContent = text;
+            }
+            return node;
+        };
+        const self = this;
+        const box = make('div');
+        box.id = 'zotero-wps-update-notification';
+        box.setAttribute('role', 'status');
+        box.style.cssText = [
+            'position:fixed',
+            'right:18px',
+            'bottom:18px',
+            'z-index:2147483647',
+            'width:320px',
+            'max-width:calc(100vw - 36px)',
+            'box-sizing:border-box',
+            'padding:12px 14px',
+            'border:1px solid #b1b1b3',
+            'border-radius:8px',
+            'background:#fbfbfd',
+            'color:#222',
+            'box-shadow:0 6px 24px rgba(0,0,0,0.25)',
+            'font:message-box',
+            'font-size:13px',
+            'line-height:1.45',
+            'display:flex',
+            'flex-direction:column',
+            'gap:8px',
+            'user-select:none'
+        ].join(';');
+        const title = make('div', this.t('zotero.update.notificationTitle'));
+        title.style.cssText = 'font-weight:600;';
+        const body = make('div', this.t('zotero.update.notificationBody', {
+            version: info.latest,
+            current: this.version
+        }));
+        body.style.cssText = 'opacity:0.9;';
+        const actions = make('div');
+        actions.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;';
+        const view = make('button', this.t('zotero.update.view'));
+        view.type = 'button';
+        view.style.cssText = [
+            'padding:4px 12px',
+            'border:1px solid #2f6fd6',
+            'border-radius:4px',
+            'background:#2f6fd6',
+            'color:#fff',
+            'cursor:pointer'
+        ].join(';');
+        view.addEventListener('click', function (event) {
+            if (event && event.preventDefault) {
+                event.preventDefault();
+            }
+            self.openUpdatePage();
+        });
+        const later = make('button', this.t('zotero.update.later'));
+        later.type = 'button';
+        later.style.cssText = [
+            'padding:4px 12px',
+            'border:1px solid #b1b1b3',
+            'border-radius:4px',
+            'background:transparent',
+            'color:inherit',
+            'cursor:pointer'
+        ].join(';');
+        later.addEventListener('click', function (event) {
+            if (event && event.preventDefault) {
+                event.preventDefault();
+            }
+            self.closeUpdateNotification();
+        });
+        actions.appendChild(view);
+        actions.appendChild(later);
+        box.appendChild(title);
+        box.appendChild(body);
+        box.appendChild(actions);
+        doc.documentElement.appendChild(box);
+        this._updateNotification = box;
+
+        const scheduleClose = function (ms) {
+            if (self._updateNotificationTimer) {
+                clearTimeout(self._updateNotificationTimer);
+            }
+            self._updateNotificationTimer = setTimeout(function () {
+                self._updateNotificationTimer = null;
+                self.closeUpdateNotification();
+            }, ms);
+        };
+        scheduleClose(ZOTERO_WPS_UPDATE_NOTIFICATION_TIMEOUT);
+        box.addEventListener('mouseenter', function () {
+            if (self._updateNotificationTimer) {
+                clearTimeout(self._updateNotificationTimer);
+                self._updateNotificationTimer = null;
+            }
+        });
+        box.addEventListener('mouseleave', function () {
+            scheduleClose(3000);
+        });
+        try {
+            Zotero.Prefs.set('zotero-wps.updateNotifiedVersion', info.latest);
+        }
+        catch (e) {}
+        return true;
+    },
+
+    autoCheckForUpdates: async function () {
+        if (this._closed) {
+            return null;
+        }
+        let enabled = true;
+        try {
+            enabled = Zotero.Prefs.get('zotero-wps.autoUpdateCheck') !== false;
+        }
+        catch (e) {}
+        if (!enabled) {
+            return null;
+        }
+        try {
+            const now = Date.now();
+            const lastSeconds = Number(
+                Zotero.Prefs.get('zotero-wps.updateLastCheck')) || 0;
+            if (!this._updateInfo) {
+                this.loadUpdateInfo();
+            }
+            if (lastSeconds > 0
+                    && (now - lastSeconds * 1000) < ZOTERO_WPS_UPDATE_CHECK_INTERVAL) {
+                if (this._updateInfo && this._updateInfo.newer) {
+                    this.showUpdateNotification(this._updateInfo);
+                }
+                return this._updateInfo;
+            }
+            // Record the attempt before requesting so offline or failing
+            // starts do not retry on every launch.
+            Zotero.Prefs.set('zotero-wps.updateLastCheck', Math.floor(now / 1000));
+            const info = await this.checkForUpdates({ officialOnly: true });
+            if (this._closed) {
+                return null;
+            }
+            this.recordUpdateInfo(info);
+            if (this._updateInfo && this._updateInfo.newer) {
+                this.showUpdateNotification(this._updateInfo);
+            }
+            return this._updateInfo;
+        }
+        catch (e) {
+            return null;
+        }
+    },
+
+    checkForUpdates: async function (options) {
         const id = 'zotero-wps@wps-zotero';
-        const urls = [
-            'https://zw.ckern.cn/updates.json',
-            'https://gitee.com/ckern/zotero-wps-bridge/raw/main/site/updates.json',
-            'https://raw.githubusercontent.com/ckern-cn/zotero-wps-bridge/main/site/updates.json'
-        ];
+        const urls = options && options.officialOnly
+            ? [ZOTERO_WPS_UPDATE_URLS[0]]
+            : ZOTERO_WPS_UPDATE_URLS;
         let lastError = null;
         for (const url of urls) {
             try {
@@ -2066,11 +2427,16 @@ var ZoteroWPS = {
                 if (!entry || !entry.version) {
                     continue;
                 }
+                const latest = String(entry.version).trim();
+                if (!/^[0-9]+(?:\.[0-9]+){0,3}$/.test(latest)) {
+                    continue;
+                }
                 return {
                     current: this.version,
-                    latest: entry.version,
-                    url: entry.update_link || '',
-                    newer: this.compareVersions(entry.version, this.version) > 0
+                    latest: latest,
+                    url: this.sanitizeUpdateUrl(entry.update_link)
+                        || this.getUpdatePageUrl(),
+                    newer: this.compareVersions(latest, this.version) > 0
                 };
             }
             catch (e) {
@@ -2102,6 +2468,8 @@ var ZoteroWPS = {
             port: port,
             dirs: details,
             autoInstall: Zotero.Prefs.get('zotero-wps.autoInstall') !== false,
+            autoUpdateCheck: Zotero.Prefs.get('zotero-wps.autoUpdateCheck') !== false,
+            update: this.getUpdateState(),
             keepDialogRaised: Zotero.Prefs.get('zotero-wps.keepDialogRaised') !== false,
             ribbonLayout: this.getRibbonLayout(),
             tokenMasked: token ? token.substring(0, 6) + '…' + token.substring(token.length - 4) : '',

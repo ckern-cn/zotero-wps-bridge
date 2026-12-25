@@ -9,6 +9,17 @@
 
         <html:div id="zwps-warning" class="zwps-warning" hidden="hidden"></html:div>
 
+        <html:div id="zwps-update-banner" class="zwps-update-banner" hidden="hidden" role="status">
+            <html:div class="zwps-update-banner-text">
+                <html:strong id="zwps-update-banner-title">Zotero WPS Bridge update available</html:strong>
+                <html:span id="zwps-update-banner-message"></html:span>
+            </html:div>
+            <html:div class="zwps-update-banner-actions">
+                <html:button id="zwps-update-view" type="button">View update</html:button>
+                <html:button id="zwps-update-ignore" type="button" class="zwps-secondary">Ignore this version</html:button>
+            </html:div>
+        </html:div>
+
         <html:div class="zwps-actions zwps-actions-primary">
             <html:button id="zwps-install" type="button">Install / Repair WPS Add-in</html:button>
             <html:button id="zwps-uninstall" type="button" class="zwps-danger">Uninstall WPS Add-in</html:button>
@@ -46,6 +57,11 @@
         <html:label class="zwps-checkbox">
             <html:input id="zwps-autoinstall" type="checkbox"/>
             <html:span id="zwps-autoinstall-text">Check for and update the WPS add-in when Zotero starts</html:span>
+        </html:label>
+
+        <html:label class="zwps-checkbox">
+            <html:input id="zwps-auto-update-check" type="checkbox"/>
+            <html:span id="zwps-auto-update-check-text">Check for plugin updates when Zotero starts</html:span>
         </html:label>
 
         <html:label class="zwps-checkbox">

@@ -30,6 +30,35 @@
         check(typeof Zotero.Server.Endpoints['/wps/execCommand'] === 'function',
             'execCommand endpoint is registered');
 
+        const updateInfo = {
+            current: plugin.version,
+            latest: '99.0.0',
+            url: 'https://zw.ckern.cn/#download',
+            newer: true
+        };
+        plugin.recordUpdateInfo(updateInfo);
+        check(plugin.getUpdateState().available === true,
+            'update state exposes a newer version');
+        check(plugin.showUpdateNotification(updateInfo) === true,
+            'update notification is inserted into the main window');
+        const mainDoc = Zotero.getMainWindow().document;
+        const notice = mainDoc.getElementById('zotero-wps-update-notification');
+        check(!!notice, 'update notification uses the real browser DOM');
+        if (notice) {
+            const rect = notice.getBoundingClientRect();
+            check(rect.width > 0 && rect.height > 0,
+                'update notification is laid out visibly');
+            check(notice.querySelectorAll('button').length === 2,
+                'update notification exposes two action buttons');
+        }
+        plugin.closeUpdateNotification();
+        check(!mainDoc.getElementById('zotero-wps-update-notification'),
+            'update notification can be removed');
+        check(plugin.ignoreUpdateVersion() === true,
+            'current update version can be ignored');
+        check(plugin.getUpdateState().available === false,
+            'ignored update is no longer offered');
+
         await IOUtils.writeUTF8(config.readyPath, JSON.stringify({
             token: plugin.token,
             version: plugin.version,

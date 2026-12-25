@@ -20,6 +20,42 @@
     line-height: 1.55;
 }
 
+.zwps-update-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 12px 0;
+    padding: 10px 12px;
+    border: 1px solid #9dc3ff;
+    border-left: 4px solid #2f6fd6;
+    border-radius: 6px;
+    background: #eef5ff;
+    line-height: 1.5;
+}
+
+.zwps-update-banner[hidden] {
+    display: none;
+}
+
+.zwps-update-banner-text {
+    flex: 1 1 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.zwps-update-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.zwps-update-banner-actions button {
+    padding: 4px 12px;
+    min-height: 28px;
+}
+
 .zwps-card {
     border: 1px solid #d7d7db;
     border-radius: 6px;
@@ -300,6 +336,13 @@ button.zwps-danger {
         background: #3a2c16;
         border-left-color: #d9911a;
         color: #ffd28a;
+    }
+
+    .zwps-update-banner {
+        background: #1f2f47;
+        border-color: #35577f;
+        border-left-color: #6aa7ff;
+        color: #e3efff;
     }
 
     .zwps-ok {

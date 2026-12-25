@@ -199,6 +199,7 @@ async function main() {
             'extensions.zotero.httpServer.enabled': true,
             'extensions.zotero.httpServer.port': port,
             'extensions.zotero.zotero-wps.autoInstall': false,
+            'extensions.zotero.zotero-wps.autoUpdateCheck': false,
             'extensions.zotero.zotero-wps.locale': 'zh-CN'
         };
         fs.writeFileSync(path.join(profile, 'user.js'),
