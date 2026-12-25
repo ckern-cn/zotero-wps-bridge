@@ -162,14 +162,82 @@
             banner.setAttribute('hidden', 'hidden');
             return;
         }
+        const nativePending = !!update.nativePending;
         setText('zwps-update-banner-title',
-            T('zotero.update.notificationTitle'));
+            T(nativePending
+                ? 'zotero.update.nativePendingTitle'
+                : 'zotero.update.notificationTitle'));
         setText('zwps-update-banner-message',
-            T('zotero.update.notificationBody', {
+            T(nativePending
+                ? 'zotero.update.nativePendingBody'
+                : 'zotero.update.notificationBody', {
                 version: update.latest,
                 current: update.current
             }));
+        setText('zwps-update-banner-hint', T('zotero.update.manualHint'));
         banner.removeAttribute('hidden');
+    }
+
+    function showUpdateResult(kind, info) {
+        const box = el('zwps-update-result');
+        const text = el('zwps-update-result-text');
+        const open = el('zwps-update-open');
+        const copy = el('zwps-update-copy');
+        if (!box) {
+            return;
+        }
+        if (!kind) {
+            box.setAttribute('hidden', 'hidden');
+            if (text) {
+                text.textContent = '';
+            }
+            return;
+        }
+        let message = '';
+        let hasActions = false;
+        if (kind === 'available') {
+            message = T('zotero.prefs.updateResultAvailable', {
+                version: info.latest
+            });
+            hasActions = true;
+        }
+        else if (kind === 'uptodate') {
+            message = T('zotero.prefs.updateUpToDate', {
+                version: info.current
+            });
+        }
+        else {
+            const reason = info && info.message
+                ? info.message
+                : T('zotero.prefs.updateCheckFailed');
+            message = T('zotero.prefs.updateCheckFailedDetail', {
+                message: reason
+            });
+        }
+        if (text) {
+            text.textContent = message;
+        }
+        if (open) {
+            if (hasActions) {
+                open.removeAttribute('hidden');
+            }
+            else {
+                open.setAttribute('hidden', 'hidden');
+            }
+        }
+        if (copy) {
+            copy.textContent = T('zotero.prefs.copyLink');
+            if (hasActions) {
+                copy.removeAttribute('hidden');
+            }
+            else {
+                copy.setAttribute('hidden', 'hidden');
+            }
+        }
+        box.className = kind === 'failed'
+            ? 'zwps-update-result zwps-update-result-error'
+            : 'zwps-update-result';
+        box.removeAttribute('hidden');
     }
 
     function applyStaticText() {
@@ -189,8 +257,11 @@
         setText('zwps-check-updates', T('zotero.prefs.checkUpdates'));
         setText('zwps-force-reset', T('zotero.prefs.forceReset'));
         setText('zwps-update-banner-title', T('zotero.update.notificationTitle'));
+        setText('zwps-update-banner-hint', T('zotero.update.manualHint'));
         setText('zwps-update-view', T('zotero.update.view'));
         setText('zwps-update-ignore', T('zotero.prefs.ignoreUpdate'));
+        setText('zwps-update-open', T('zotero.prefs.openDownloadPage'));
+        setText('zwps-update-copy', T('zotero.prefs.copyLink'));
         setText('zwps-autoinstall-text', T('zotero.prefs.autoInstall'));
         setText('zwps-auto-update-check-text', T('zotero.prefs.autoUpdateCheck'));
         setText('zwps-keep-raised-text', T('zotero.prefs.keepDialogRaised'));
@@ -526,6 +597,7 @@
                     return;
                 }
                 checkUpdates.disabled = true;
+                showUpdateResult(null);
                 try {
                     const info = await p.checkForUpdates();
                     if (typeof p.recordUpdateInfo === 'function') {
@@ -534,20 +606,13 @@
                     if (typeof p.getUpdateState === 'function') {
                         renderUpdateBanner(p.getUpdateState());
                     }
-                    const message = info.newer
-                        ? T('zotero.prefs.updateAvailable', {
-                            version: info.latest,
-                            url: info.url
-                        })
-                        : T('zotero.prefs.updateUpToDate', {
-                            version: info.current
-                        });
-                    Zotero.alert(null, 'Zotero WPS Bridge', message);
+                    showUpdateResult(info.newer ? 'available' : 'uptodate', info);
                 }
                 catch (e) {
                     Zotero.logError(e);
-                    Zotero.alert(null, 'Zotero WPS Bridge',
-                        T('zotero.prefs.updateCheckFailed'));
+                    showUpdateResult('failed', {
+                        message: e && e.message ? e.message : String(e || '')
+                    });
                 }
                 finally {
                     checkUpdates.disabled = false;
@@ -562,6 +627,33 @@
                 if (p && typeof p.openUpdatePage === 'function') {
                     p.openUpdatePage();
                 }
+            });
+        }
+
+        const updateOpen = el('zwps-update-open');
+        if (updateOpen) {
+            updateOpen.addEventListener('click', function () {
+                const p = plugin();
+                if (p && typeof p.openUpdatePage === 'function') {
+                    p.openUpdatePage();
+                }
+            });
+        }
+
+        const updateCopy = el('zwps-update-copy');
+        if (updateCopy) {
+            updateCopy.addEventListener('click', async function () {
+                const p = plugin();
+                const url = p && typeof p.getUpdatePageUrl === 'function'
+                    ? p.getUpdatePageUrl()
+                    : 'https://zw.ckern.cn/#download';
+                const copied = await copyText(url);
+                updateCopy.textContent = T(copied
+                    ? 'zotero.prefs.linkCopied'
+                    : 'zotero.prefs.copyLinkFailed');
+                setTimeout(function () {
+                    updateCopy.textContent = T('zotero.prefs.copyLink');
+                }, 2500);
             });
         }
 

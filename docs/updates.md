@@ -170,16 +170,19 @@ location /zotero-wps/ {
 除 AddonManager 外，插件自身会在 Zotero 启动稳定后（约 5 秒）检查一次新版本，并用非模态通知提醒，不会打断启动或写作：
 
 - **只请求官方源**：自动检查仅访问 `https://zw.ckern.cn/updates.json`，超时 8 秒；不会在自动检查时访问第三方镜像。
-- **频率限制**：最多每 24 小时自动请求一次；同一新版本只弹出一次右下角通知。
+- **频率限制**：成功检查后最多每 24 小时自动请求一次；同一新版本只弹出一次右下角通知。失败不占用完整 24 小时冷却，改为约 6 小时后或下次启动重试。
 - **离线静默**：网络不可用、超时、清单异常或离线启动时不提示错误，不影响 Zotero 和 WPS 使用。
-- **右下角通知**：显示新版本与当前版本，提供“查看更新”（打开对应语言的官网下载区）和“稍后”（关闭通知）；约 10 秒后自动消失，鼠标悬停时暂停。
-- **设置页提示条**：发现新版本后在 Zotero 设置 → WPS 顶部持续显示提示条，提供“查看更新”和“忽略此版本”；忽略仅针对该版本，后续版本仍会提示。
+- **与原生提示去重**：显示通知前检查 `AddonManager` 是否已有待安装更新；若 Zotero 已在处理更新，则不再弹出重复的右下角通知，设置页提示条会改用“Zotero 正在处理更新”的说明。
+- **右下角通知**：显示新版本与当前版本，明确说明需从官网手动下载安装，提供“查看更新”（打开对应语言的官网下载区）和“稍后”（关闭通知）；约 10 秒后自动消失，鼠标悬停或键盘焦点进入时暂停；支持 `Esc` 关闭，并带 `role=status` / `aria-live=polite` 可访问性语义与可见焦点样式。颜色跟随 Zotero 主题（含深色模式）。
+- **主窗口延迟补显**：若启动检查完成时主窗口尚未就绪，会保留待显示版本，在主窗口加载后补显通知，不会直接丢弃或重复弹出。
+- **设置页提示条**：发现新版本后在 Zotero 设置 → WPS 顶部持续显示提示条，提供“查看更新”和“忽略此版本”；忽略仅针对该版本，后续版本仍会提示。提示条使用同样的主题配色与可访问性语义。
 - **不静默安装**：自动提示只告知并打开发布页，不会替用户下载或安装 XPI；真正升级仍由用户确认或 Zotero AddonManager 完成。
-- **手动检查不受限**：设置页“检查更新”仍可随时点击，继续使用官方 / Gitee / GitHub raw 三源回退并立即给出结果。
+- **手动检查不受限**：设置页“检查更新”仍可随时点击，继续使用官方 / Gitee / GitHub raw 三源回退并立即给出结果；与自动检查共享同一个在途请求，避免并发响应互相覆盖。
+- **手动结果内联展示**：手动检查结果直接显示在设置页结果条中，提供“打开下载页”和“复制链接”，不再用阻塞式弹窗；失败时显示原因。
 - **可关闭**：设置页取消勾选“启动 Zotero 时自动检查插件更新”即可关闭自动请求（`zotero-wps.autoUpdateCheck`，默认开启）。
 - **安全校验**：设置页“查看更新”固定打开官方 `https://zw.ckern.cn/#download`（英文界面为 `/en/#download`）；清单中的更新链接只接受官方域名和项目 Gitee/GitHub 仓库地址，其他链接回退到官网下载区。
 
-相关 Zotero 偏好：`zotero-wps.autoUpdateCheck`、`zotero-wps.updateLastCheck`（Unix 秒）、`zotero-wps.updateLatest`、`zotero-wps.updateUrl`、`zotero-wps.updateIgnoredVersion`、`zotero-wps.updateNotifiedVersion`。
+相关 Zotero 偏好：`zotero-wps.autoUpdateCheck`、`zotero-wps.updateLastCheck`（Unix 秒）、`zotero-wps.updateRetryAfter`（Unix 秒，失败后 6 小时重试时间）、`zotero-wps.updateLatest`、`zotero-wps.updateUrl`、`zotero-wps.updateIgnoredVersion`、`zotero-wps.updateNotifiedVersion`。
 
 ## 发版检查清单
 

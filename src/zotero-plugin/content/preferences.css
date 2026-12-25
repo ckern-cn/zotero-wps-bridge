@@ -34,8 +34,15 @@
     line-height: 1.5;
 }
 
-.zwps-update-banner[hidden] {
+.zwps-update-banner[hidden],
+.zwps-update-result[hidden],
+.zwps-update-result [hidden] {
     display: none;
+}
+
+.zwps-update-banner-hint {
+    font-size: 0.92em;
+    opacity: 0.82;
 }
 
 .zwps-update-banner-text {
@@ -54,6 +61,47 @@
 .zwps-update-banner-actions button {
     padding: 4px 12px;
     min-height: 28px;
+}
+
+.zwps-update-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 10px 0;
+    padding: 9px 12px;
+    border: 1px solid #c9d9ef;
+    border-radius: 6px;
+    background: #f3f8ff;
+    line-height: 1.5;
+}
+
+.zwps-update-result-error {
+    border-color: #e3b8b8;
+    background: #fff4f4;
+    color: #8a1c1c;
+}
+
+.zwps-update-result-text {
+    flex: 1 1 240px;
+}
+
+.zwps-update-result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.zwps-update-result-actions button {
+    padding: 4px 12px;
+    min-height: 28px;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 2px solid #2f6fd6;
+    outline-offset: 2px;
 }
 
 .zwps-card {
@@ -343,6 +391,18 @@ button.zwps-danger {
         border-color: #35577f;
         border-left-color: #6aa7ff;
         color: #e3efff;
+    }
+
+    .zwps-update-result {
+        background: #1f2f47;
+        border-color: #35577f;
+        color: #e3efff;
+    }
+
+    .zwps-update-result-error {
+        background: #3a2020;
+        border-color: #7a3a3a;
+        color: #ffc4c4;
     }
 
     .zwps-ok {
