@@ -5,9 +5,11 @@
 
 ## 当前部署状态
 
-2026-12-02 已迁移到服务器 B：
+2026-12-25 起服务器 SSH 端口改为 `9928`。
 
-- SSH：`ssh -l root ckern.cn`（或 `ssh root@8.160.184.108`）
+已迁移到服务器 B：
+
+- SSH：`ssh -p 9928 -l root ckern.cn`（或 `ssh -p 9928 root@8.160.184.108`）
 - Web 根目录：`/webapps/zw.ckern.cn`
 - Nginx 配置：`/etc/nginx/apps/zw.ckern.cn.conf`
 - 启动链接：`/etc/nginx/apps.enabled/zw.ckern.cn.conf`
@@ -27,7 +29,7 @@ npm run deploy:site
 
 ```text
 DEPLOY_HOST=8.160.184.108
-DEPLOY_PORT=22
+DEPLOY_PORT=9928
 DEPLOY_PATH=/webapps/zw.ckern.cn
 ```
 
@@ -36,7 +38,7 @@ DEPLOY_PATH=/webapps/zw.ckern.cn
 ```bash
 DEPLOY_HOST=8.160.184.108 \
 DEPLOY_USER=root \
-DEPLOY_PORT=22 \
+DEPLOY_PORT=9928 \
 DEPLOY_PATH=/webapps/zw.ckern.cn \
 npm run deploy:site
 ```

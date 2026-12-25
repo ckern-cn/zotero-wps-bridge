@@ -93,10 +93,10 @@ python3 -m http.server 8080 --directory site
 
 ```text
 site/downloads/zotero-wps-bridge-<version>.xpi
-site/downloads/zotero-wps-bridge-0.3.1.xpi (当前版本，官网按钮直接链接)
+site/downloads/zotero-wps-bridge-0.3.2.xpi (当前版本，官网按钮直接链接)
 site/downloads/zotero-wps-bridge-latest.xpi (兼容旧链接别名)
 site/downloads/zotero-wps-bridge-addon-<version>.zip
-site/downloads/zotero-wps-bridge-addon-0.3.1.zip (当前版本，官网按钮直接链接)
+site/downloads/zotero-wps-bridge-addon-0.3.2.zip (当前版本，官网按钮直接链接)
 site/downloads/zotero-wps-bridge-addon-latest.zip (兼容旧链接别名)
 site/downloads/SHA256SUMS.txt
 site/updates.json

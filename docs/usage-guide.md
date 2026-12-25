@@ -1,6 +1,6 @@
 # Zotero WPS Bridge 完整使用手册（图文）
 
-> 版本：本文对应 **Zotero WPS Bridge 0.3.1**。  
+> 版本：本文对应 **Zotero WPS Bridge 0.3.2**。
 > 适用系统：Windows / macOS / Linux；**Zotero 7+** + **WPS 文字（WPS Writer）**。  
 > 许可：**AGPL-3.0-or-later**。功能完全免费、无付费墙；捐赠自愿，不换取功能或治理权。
 （第三方组件如 GenePad/wps-citation 保留其 MIT 许可；见 `THIRD_PARTY_NOTICES.md`。）
@@ -71,7 +71,7 @@ Zotero 能导出的条目（需要作者/年份/标题等字段填好，引文�
 
 | 要求 | 说明 |
 |------|------|
-| Zotero | **Zotero 7.0–11.9.9**（本文对应 0.3.1；已在 Zotero 11.0 上通过运行时回归，此前在 10.0.11 上验证） |
+| Zotero | **Zotero 7.0–11.9.9**（本文对应 0.3.2；已在 Zotero 11.0 上通过运行时回归，此前在 10.0.11 上验证） |
 | WPS 文字 | WPS Office 12.x 文字；Windows / macOS / Linux 均可；不支持 WPS 表格 / 演示 |
 | 权限 | 能写 **WPS 的 `jsaddons` 目录**；Zotero 与 WPS 同一用户运行 |
 | 网络 | **无需外网**装文献；引文在本机生成。仅「检查更新」会访问项目源 |
@@ -86,10 +86,10 @@ Zotero 能导出的条目（需要作者/年份/标题等字段填好，引文�
 
 ### 3.1 下载
 
-官网 **https://zw.ckern.cn/**（英文 https://zw.ckern.cn/en/）下载 **0.3.1**：
+官网 **https://zw.ckern.cn/**（英文 https://zw.ckern.cn/en/）下载 **0.3.2**：
 
 ```
-zotero-wps-bridge-0.3.1.xpi
+zotero-wps-bridge-0.3.2.xpi
 ```
 
 也可从代码托管平台（**Gitee 主仓库 `ckern/zotero-wps-bridge`**，GitHub `ckern-cn/zotero-wps-bridge` 只读镜像）下载 / 自行构建。
@@ -101,7 +101,7 @@ zotero-wps-bridge-0.3.1.xpi
 3. 右上齿轮 **设置 → 从文件安装插件（Install Add-on From File…）**。
 4. 选择下载的 `.xpi`。
 5. **完全重启 Zotero**（退出再开，不要只关窗口）。
-6. 回到 **工具 → 插件**，确认出现 **Zotero WPS Bridge 0.3.1** 且已启用。
+6. 回到 **工具 → 插件**，确认出现 **Zotero WPS Bridge 0.3.2** 且已启用。
 
 Zotero 主界面示例：
 
@@ -123,7 +123,7 @@ Zotero 主界面示例：
 关键按钮与状态：
 
 - **安装 / 修复 WPS 加载项**（`Install / Repair WPS Add-in`）：幂等安装；已最新时也可再点一次。
-- **状态**：`已安装 0.3.1，可以使用` / `Installed 0.3.1; ready to use`。
+- **状态**：`已安装 0.3.2，可以使用` / `Installed 0.3.2; ready to use`。
 - **检测到 WPS**：是否找到本机 WPS。
 - **卸载 WPS 加载项**（`Uninstall`）：卸载 WPS 侧（**不卸载** Zotero 插件）。
 - **WPS 功能区布局**：`当前 / EndNote / Zotero`（见 [第 15 节](#15-三种-wps-功能区布局)）。
@@ -148,15 +148,15 @@ Zotero 主界面示例：
 - Linux：`$XDG_DATA_HOME/Kingsoft/wps/jsaddons` 或 `~/.local/share/Kingsoft/wps/jsaddons`
   （或 `~/.kingsoft/wps/jsaddons`）
 
-安装后目录名是 **`zotero-wps_0.3.1`**，`publish.xml` 里有
-`<jsplugin name="zotero-wps" type="wps" url="zotero-wps_0.3.1" version="0.3.1" …/>`。
+安装后目录名是 **`zotero-wps_0.3.2`**，`publish.xml` 里有
+`<jsplugin name="zotero-wps" type="wps" url="zotero-wps_0.3.2" version="0.3.2" …/>`。
 
 > **诚实说明（本机复核）**：本手册截图环境做过一次真机验证——Zotero 端已能自动安装
-> 0.3.1 到 `~/.local/share/Kingsoft/wps/jsaddons/zotero-wps_0.3.1`，
-> `publish.xml`/`jsplugins.xml` 均写入 `zotero-wps_0.3.1`，`js/ribbon.xml` 标签为
+> 0.3.2 到 `~/.local/share/Kingsoft/wps/jsaddons/zotero-wps_0.3.2`，
+> `publish.xml`/`jsplugins.xml` 均写入 `zotero-wps_0.3.2`，`js/ribbon.xml` 标签为
 > `label="Zotero WPS"`。但本机的 WPS 12.1.2 会话在当前状态下未渲染出该标签；
 > 这属于 WPS 侧加载/信任状态问题（见 [第 19 节](#19-排障) 第 4 条），并非功能缺失。
-> 官方 0.3.1 在标准环境下应显示「Zotero WPS」标签。
+> 官方 0.3.2 在标准环境下应显示「Zotero WPS」标签。
 
 ---
 
@@ -182,7 +182,7 @@ Zotero 主界面示例：
 ## 6. WPS「Zotero WPS」功能区总览
 
 WPS 文字里出现 **Zotero WPS** 标签（`keytip` = `Z`）。三组：**引文 / 笔记 / 工具**。
-标签名 **Zotero WPS**、按钮名、keytip 以你本机为准；0.3.1 默认中文界面。
+标签名 **Zotero WPS**、按钮名、keytip 以你本机为准；0.3.2 默认中文界面。
 
 ### 引文（`zoteroCitations`，中文「引文」）
 
@@ -213,7 +213,7 @@ WPS 文字里出现 **Zotero WPS** 标签（`keytip` = `Z`）。三组：**引�
 
 > **截图说明**：下方截图来自真实 WPS，但抓取时为**旧版**——功能区标签当时叫「Zotero」，
 > 且未含 0.2.12 新增的「笔记」组与「解除链接 / 引文浏览器 / 导出文档 / 切换布局」等按钮。
-> **0.3.1 标签名为 Zotero WPS、三组如上。**以你本机实际渲染为准。三种布局下按钮略有不同，见第 15 节。
+> **0.3.2 标签名为 Zotero WPS、三组如上。**以你本机实际渲染为准。三种布局下按钮略有不同，见第 15 节。
 
 WPS 真实截图（**旧版本**，标签名「Zotero」；核心引文按钮一致）：
 
@@ -358,17 +358,17 @@ Zotero 版本为准**；改完后在 WPS 点 **刷新**（第 11 节）按样式
   "zoteroVersion": "7.x",
   "platform": "linux",
   "locale": "zh-CN",
-  "version": "0.3.1",
-  "addonVersion": "0.3.1",
+  "version": "0.3.2",
+  "addonVersion": "0.3.2",
   "port": 23119,
   "dirs": [
-    { "path": "…/jsaddons", "installedVersion": "0.3.1", "partialVersion": null, "expectedVersion": "0.3.1" }
+    { "path": "…/jsaddons", "installedVersion": "0.3.2", "partialVersion": null, "expectedVersion": "0.3.2" }
   ],
   "autoInstall": true,
   "autoUpdateCheck": true,
   "update": {
     "enabled": true,
-    "current": "0.3.1",
+    "current": "0.3.2",
     "latest": "",
     "url": "",
     "newer": false,
@@ -447,7 +447,7 @@ Zotero 设置页 **WPS 功能区布局**，或 WPS「文档设置」，切换后
 
 ## 16. Zotero 插件设置（中文设置页）
 
-0.3.1 提供**三语**设置页，并**保留中文**。设置在 **Zotero**，不在 WPS 里：
+0.3.2 提供**三语**设置页，并**保留中文**。设置在 **Zotero**，不在 WPS 里：
 
 - 入口：**Zotero → 编辑 → 设置 → WPS**（`Zotero 设置 → WPS`）/ **工具 → 插件 → Zotero WPS Bridge → 设置**。
 - WPS 侧只有 **Zotero WPS** 标签 + **切换布局**（`L`）+ **帮助**（`H`）。
@@ -503,9 +503,9 @@ Zotero 设置页 **WPS 功能区布局**，或 WPS「文档设置」，切换后
 
 | 现象 | 可能原因 | 处理 |
 |------|----------|------|
-| 没有 **Zotero WPS** 标签 | WPS 没重启 / 加载项没装 / 被 WPS 禁用 | 完全退出 WPS → 点「安装/修复」→ 重启；查 `jsaddons/zotero-wps_0.3.1` |
+| 没有 **Zotero WPS** 标签 | WPS 没重启 / 加载项没装 / 被 WPS 禁用 | 完全退出 WPS → 点「安装/修复」→ 重启；查 `jsaddons/zotero-wps_0.3.2` |
 | WPS 加载项未启用 | WPS 信任提示选了「否」/ `authaddin.json` | WPS「工具→加载项」启用；或删 `authaddin.json` 后重启；必要时清空并重装 |
-| 0.3.1 装了但 WPS 仍加载旧版 | `publish.xml`/`jsplugins.xml` 仍 `0.2.10` / `0.2.1` / 缓存 | 删 `zotero-wps_*` 旧目录，重启 Zotero 让其重装 `0.3.1`；清 WPS 缓存后重启 |
+| 0.3.2 装了但 WPS 仍加载旧版 | `publish.xml`/`jsplugins.xml` 仍 `0.2.10` / `0.2.1` / 缓存 | 删 `zotero-wps_*` 旧目录，重启 Zotero 让其重装 `0.3.2`；清 WPS 缓存后重启 |
 | 「未连接 Zotero」/ ping 失败 | Zotero 没开 / 端口 / token | 开 Zotero；点检查连接；重启 Zotero；确认 `127.0.0.1`；扫 23119–23131 |
 | 端口被占用 | 23119 已用 | 插件自动扫 23119–23131；关闭占用进程；或重启 Zotero/WPS |
 | token 不匹配 | `config.js` 旧 | 点「安装/修复」重写 `js/config.js`；重启 WPS |
@@ -547,7 +547,7 @@ Zotero 设置页 **WPS 功能区布局**，或 WPS「文档设置」，切换后
 - macOS: `~/Library/Containers/com.kingsoft.wpsoffice.mac/Data/.local/share/Kingsoft/wps/jsaddons`
 - Linux: `$XDG_DATA_HOME/Kingsoft/wps/jsaddons` → `~/.local/share/Kingsoft/wps/jsaddons`；`~/.kingsoft/wps/jsaddons`
 
-**加载项目录**：`zotero-wps_0.3.1`；关键文件 `manifest.xml`、`ribbon.xml` /
+**加载项目录**：`zotero-wps_0.3.2`；关键文件 `manifest.xml`、`ribbon.xml` /
 `ribbon-endnote.xml` / `ribbon-zotero.xml`、`index.html`、`main.js`、`js/*`、
 `js/config.js`、`images/*`。
 

@@ -24,7 +24,7 @@ var ZOTERO_WPS_UPDATE_NOTIFICATION_TIMEOUT = 10000;
 
 var ZoteroWPS = {
     id: null,
-    version: '0.3.1',
+    version: '0.3.2',
     rootURI: null,
     token: null,
     addonFiles: null,

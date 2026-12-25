@@ -1,6 +1,6 @@
 {
   "name": "zotero-wps-bridge",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "Zotero citation integration for WPS Writer",
   "author": "CKern代码坞 (https://ckern.cn/)",

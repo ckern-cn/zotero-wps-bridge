@@ -13,7 +13,7 @@
 
     function version() {
         const cfg = U.getConfig();
-        return cfg.addonVersion || '0.3.1';
+        return cfg.addonVersion || '0.3.2';
     }
 
     function docId() {

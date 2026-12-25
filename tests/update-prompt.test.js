@@ -200,32 +200,32 @@ function setup(initialPrefs, options = {}) {
 
 test('startup auto-check uses only the official manifest and prompts once', async () => {
     const { plugin, prefs, requests, doc } = setup({}, {
-        request: async () => manifest('0.3.2')
+        request: async () => manifest('0.3.3')
     });
 
     const info = await plugin.autoCheckForUpdates();
-    assert.equal(info.latest, '0.3.2');
+    assert.equal(info.latest, '0.3.3');
     assert.equal(requests.length, 1);
     assert.equal(requests[0].method, 'GET');
     assert.equal(requests[0].url, OFFICIAL_URL);
     assert.equal(requests[0].options.timeout, 8000);
     assert.equal(requests[0].options.headers['Cache-Control'], 'no-cache');
-    assert.equal(prefs.data['zotero-wps.updateLatest'], '0.3.2');
+    assert.equal(prefs.data['zotero-wps.updateLatest'], '0.3.3');
     assert.match(prefs.data['zotero-wps.updateUrl'], /^https:\/\/zw\.ckern\.cn\//);
     assert.ok(prefs.data['zotero-wps.updateLastCheck'] > 0);
-    assert.equal(prefs.data['zotero-wps.updateNotifiedVersion'], '0.3.2');
+    assert.equal(prefs.data['zotero-wps.updateNotifiedVersion'], '0.3.3');
 
     const notice = doc.getElementById('zotero-wps-update-notification');
     assert.ok(notice, 'non-modal update notice should be inserted');
     assert.match(allText(notice), /Zotero WPS Bridge 有新版本/);
-    assert.match(allText(notice), /发现 0\.3\.2（当前 0\.3\.1）/);
+    assert.match(allText(notice), /发现 0\.3\.3（当前 0\.3\.2）/);
     assert.ok(findButton(notice, '查看更新'));
     assert.ok(findButton(notice, '稍后'));
 
     plugin.closeUpdateNotification();
     assert.equal(doc.getElementById('zotero-wps-update-notification'), null);
     const second = await plugin.autoCheckForUpdates();
-    assert.equal(second.latest, '0.3.2');
+    assert.equal(second.latest, '0.3.3');
     assert.equal(requests.length, 1, '24-hour throttle must skip the request');
     assert.equal(doc.getElementById('zotero-wps-update-notification'), null,
         'the same version must not prompt twice');
@@ -238,7 +238,7 @@ test('automatic update failures stay silent and retry after six hours', async ()
             if (mode === 'fail') {
                 throw new Error('network unavailable');
             }
-            return manifest('0.3.2');
+            return manifest('0.3.3');
         }
     });
 
@@ -257,7 +257,7 @@ test('automatic update failures stay silent and retry after six hours', async ()
     mode = 'success';
     prefs.data['zotero-wps.updateRetryAfter'] = Math.floor(Date.now() / 1000) - 1;
     const info = await plugin.autoCheckForUpdates();
-    assert.equal(info.latest, '0.3.2');
+    assert.equal(info.latest, '0.3.3');
     assert.equal(requests.length, 2);
     assert.ok(prefs.data['zotero-wps.updateLastCheck'] > 0);
     assert.equal(prefs.data['zotero-wps.updateRetryAfter'], 0);
@@ -265,7 +265,7 @@ test('automatic update failures stay silent and retry after six hours', async ()
 
     plugin.closeUpdateNotification();
     const throttled = await plugin.autoCheckForUpdates();
-    assert.equal(throttled.latest, '0.3.2');
+    assert.equal(throttled.latest, '0.3.3');
     assert.equal(requests.length, 2, 'successful checks keep the 24-hour limit');
 });
 
@@ -273,7 +273,7 @@ test('manual and automatic checks share one in-flight request', async () => {
     let release = null;
     const { plugin, requests } = setup({}, {
         request: async () => new Promise(resolve => {
-            release = () => resolve(manifest('0.3.2'));
+            release = () => resolve(manifest('0.3.3'));
         })
     });
 
@@ -282,15 +282,15 @@ test('manual and automatic checks share one in-flight request', async () => {
     assert.equal(requests.length, 1, 'only one network request should be in flight');
     release();
     const [autoInfo, manualInfo] = await Promise.all([autoPromise, manualPromise]);
-    assert.equal(autoInfo.latest, '0.3.2');
-    assert.equal(manualInfo.latest, '0.3.2');
+    assert.equal(autoInfo.latest, '0.3.3');
+    assert.equal(manualInfo.latest, '0.3.3');
     assert.equal(requests.length, 1);
     assert.equal(plugin._updateCheckPromise, null);
     plugin.closeUpdateNotification();
 });
 
 test('a pending Zotero AddonManager update suppresses the duplicate toast', async () => {
-    const pending = { version: '0.3.2' };
+    const pending = { version: '0.3.3' };
     const { plugin, prefs, doc } = setup({}, {
         globals: {
             ChromeUtils: {
@@ -301,27 +301,27 @@ test('a pending Zotero AddonManager update suppresses the duplicate toast', asyn
                 })
             }
         },
-        request: async () => manifest('0.3.2')
+        request: async () => manifest('0.3.3')
     });
 
     const info = await plugin.autoCheckForUpdates();
-    assert.equal(info.latest, '0.3.2');
+    assert.equal(info.latest, '0.3.3');
     assert.equal(plugin.getUpdateState().nativePending, true);
-    assert.equal(plugin.getUpdateState().nativePendingVersion, '0.3.2');
+    assert.equal(plugin.getUpdateState().nativePendingVersion, '0.3.3');
     assert.equal(doc.getElementById('zotero-wps-update-notification'), null);
-    assert.equal(prefs.data['zotero-wps.updateNotifiedVersion'], '0.3.2');
+    assert.equal(prefs.data['zotero-wps.updateNotifiedVersion'], '0.3.3');
 
     const older = setup({}, {
         globals: {
             ChromeUtils: {
                 importESModule: () => ({
                     AddonManager: {
-                        getAddonByID: async () => ({ pendingUpgrade: { version: '0.3.1' } })
+                        getAddonByID: async () => ({ pendingUpgrade: { version: '0.3.2' } })
                     }
                 })
             }
         },
-        request: async () => manifest('0.3.2')
+        request: async () => manifest('0.3.3')
     });
     await older.plugin.autoCheckForUpdates();
     assert.equal(older.plugin.getUpdateState().nativePending, false);
@@ -338,7 +338,7 @@ test('update notice waits for a main window and appears on window load', () => {
         Zotero: {
             logError: () => {},
             Prefs: prefs,
-            HTTP: { request: async () => manifest('0.3.2') },
+            HTTP: { request: async () => manifest('0.3.3') },
             getMainWindow: () => currentWindow,
             launchURL: () => {}
         }
@@ -347,14 +347,14 @@ test('update notice waits for a main window and appears on window load', () => {
     plugin.localeOverride = 'zh-CN';
     plugin.translator = I.createTranslator('zh-CN', 'en-US');
     const info = {
-        current: '0.3.1',
-        latest: '0.3.2',
+        current: '0.3.2',
+        latest: '0.3.3',
         url: 'https://zw.ckern.cn/#download',
         newer: true
     };
     plugin.recordUpdateInfo(info);
     assert.equal(plugin.showUpdateNotification(plugin._updateInfo), false);
-    assert.equal(plugin._pendingUpdateNotification, '0.3.2');
+    assert.equal(plugin._pendingUpdateNotification, '0.3.3');
     assert.equal(doc.getElementById('zotero-wps-update-notification'), null);
     assert.equal(prefs.data['zotero-wps.updateNotifiedVersion'], undefined,
         'do not mark notified before the notice is actually shown');
@@ -363,15 +363,15 @@ test('update notice waits for a main window and appears on window load', () => {
     plugin.onMainWindowLoad(win);
     assert.ok(doc.getElementById('zotero-wps-update-notification'));
     assert.equal(plugin._pendingUpdateNotification, null);
-    assert.equal(prefs.data['zotero-wps.updateNotifiedVersion'], '0.3.2');
+    assert.equal(prefs.data['zotero-wps.updateNotifiedVersion'], '0.3.3');
     plugin.closeUpdateNotification();
 });
 
 test('update notice follows dark mode and exposes accessible status semantics', () => {
     const { plugin, doc } = setup({});
     const info = {
-        current: '0.3.1',
-        latest: '0.3.2',
+        current: '0.3.2',
+        latest: '0.3.3',
         url: 'https://zw.ckern.cn/#download',
         newer: true
     };
@@ -434,7 +434,7 @@ test('startup schedules the update check after five seconds and shutdown clears 
         HTTP: {
             request: async (method, url) => {
                 requests.push(url);
-                return manifest('0.3.2');
+                return manifest('0.3.3');
             }
         },
         getMainWindows: () => [],
@@ -462,7 +462,7 @@ test('startup schedules the update check after five seconds and shutdown clears 
 
     plugin.startup({
         id: 'zotero-wps@wps-zotero',
-        version: '0.3.1',
+        version: '0.3.2',
         rootURI: 'resource://zotero-wps/'
     });
     const updateTimer = scheduled.find(item => item.ms === 5000);
@@ -474,7 +474,7 @@ test('startup schedules the update check after five seconds and shutdown clears 
     assert.equal(plugin._updateTimer, null);
     await plugin.waitForInflight(1000);
     assert.deepEqual(requests, [OFFICIAL_URL]);
-    assert.equal(plugin._pendingUpdateNotification, '0.3.2',
+    assert.equal(plugin._pendingUpdateNotification, '0.3.3',
         'without a main window the notice stays pending');
     const pendingAfterFire = scheduled.find(item => item.ms === 2500);
     assert.ok(pendingAfterFire);
@@ -517,7 +517,7 @@ test('shutdown before the update timer fires prevents the network request', asyn
         HTTP: {
             request: async (method, url) => {
                 requests.push(url);
-                return manifest('0.3.2');
+                return manifest('0.3.3');
             }
         },
         getMainWindows: () => [],
@@ -541,7 +541,7 @@ test('shutdown before the update timer fires prevents the network request', asyn
     const plugin = context.ZoteroWPS;
     plugin.startup({
         id: 'zotero-wps@wps-zotero',
-        version: '0.3.1',
+        version: '0.3.2',
         rootURI: 'resource://zotero-wps/'
     });
     const updateTimer = scheduled.find(item => item.ms === 5000);
@@ -557,7 +557,7 @@ test('automatic update check can be disabled in preferences', async () => {
         'zotero-wps.autoUpdateCheck': false,
         'zotero-wps.updateLastCheck': 0
     }, {
-        request: async () => manifest('0.3.2')
+        request: async () => manifest('0.3.3')
     });
 
     assert.equal(await plugin.autoCheckForUpdates(), null);
@@ -570,15 +570,15 @@ test('ignored versions remain hidden even after the daily check', async () => {
     const nowSeconds = Math.floor(Date.now() / 1000);
     const { plugin, prefs, requests, doc } = setup({
         'zotero-wps.updateLastCheck': nowSeconds - 25 * 60 * 60,
-        'zotero-wps.updateIgnoredVersion': '0.3.2'
+        'zotero-wps.updateIgnoredVersion': '0.3.3'
     }, {
-        request: async () => manifest('0.3.2')
+        request: async () => manifest('0.3.3')
     });
 
     const info = await plugin.autoCheckForUpdates();
-    assert.equal(info.latest, '0.3.2');
+    assert.equal(info.latest, '0.3.3');
     assert.equal(requests.length, 1);
-    assert.equal(prefs.data['zotero-wps.updateLatest'], '0.3.2');
+    assert.equal(prefs.data['zotero-wps.updateLatest'], '0.3.3');
     assert.equal(doc.getElementById('zotero-wps-update-notification'), null);
 
     const state = plugin.getUpdateState();
@@ -601,7 +601,7 @@ test('manual update check falls back and rejects untrusted update links', async 
                     if (url === OFFICIAL_URL) {
                         throw new Error('official source unavailable');
                     }
-                    return manifest('0.3.2', 'https://evil.example/zotero.xpi');
+                    return manifest('0.3.3', 'https://evil.example/zotero.xpi');
                 }
             },
             launchURL: url => launched.push(url)
@@ -614,12 +614,12 @@ test('manual update check falls back and rejects untrusted update links', async 
     })();
 
     assert.equal(calls, 2, 'manual check keeps Gitee as a fallback');
-    assert.equal(info.latest, '0.3.2');
+    assert.equal(info.latest, '0.3.3');
     assert.equal(info.url, 'https://zw.ckern.cn/#download');
     assert.doesNotMatch(info.url, /evil\.example/);
 
-    assert.equal(plugin.sanitizeUpdateUrl('https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.2.xpi'),
-        'https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.2.xpi');
+    assert.equal(plugin.sanitizeUpdateUrl('https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.3.xpi'),
+        'https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.3.xpi');
     assert.equal(plugin.sanitizeUpdateUrl('https://gitee.com/ckern/zotero-wps-bridge/releases'),
         'https://gitee.com/ckern/zotero-wps-bridge/releases');
     assert.equal(plugin.sanitizeUpdateUrl('https://github.com/ckern-cn/zotero-wps-bridge/releases'),
@@ -633,16 +633,16 @@ test('manual update check falls back and rejects untrusted update links', async 
 test('notification opens the localized official download page and can be dismissed', () => {
     const opened = setup({}, { locale: 'en-US' });
     const info = {
-        current: '0.3.1',
-        latest: '0.3.2',
-        url: 'https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.2.xpi',
+        current: '0.3.2',
+        latest: '0.3.3',
+        url: 'https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.3.xpi',
         newer: true
     };
 
     opened.plugin.recordUpdateInfo(info);
     assert.equal(opened.plugin.showUpdateNotification(info), true);
     const notice = opened.doc.getElementById('zotero-wps-update-notification');
-    assert.match(allText(notice), /Version 0\.3\.2 is available \(current 0\.3\.1\)/);
+    assert.match(allText(notice), /Version 0\.3\.3 is available \(current 0\.3\.2\)/);
     findButton(notice, 'View update').dispatch('click');
     assert.deepEqual(opened.launched, ['https://zw.ckern.cn/en/#download']);
     assert.equal(opened.plugin._updateNotification, null);
@@ -659,7 +659,7 @@ test('notification opens the localized official download page and can be dismiss
     assert.equal(later.plugin._updateNotification, null);
 
     const ignored = setup({
-        'zotero-wps.updateIgnoredVersion': '0.3.2'
+        'zotero-wps.updateIgnoredVersion': '0.3.3'
     });
     ignored.plugin.recordUpdateInfo(info);
     assert.equal(ignored.plugin.showUpdateNotification(info), false);
@@ -668,9 +668,9 @@ test('notification opens the localized official download page and can be dismiss
 test('ignoring an update hides the banner state and closes the notice', () => {
     const { plugin, prefs, doc } = setup({});
     const info = {
-        current: '0.3.1',
-        latest: '0.3.2',
-        url: 'https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.2.xpi',
+        current: '0.3.2',
+        latest: '0.3.3',
+        url: 'https://zw.ckern.cn/downloads/zotero-wps-bridge-0.3.3.xpi',
         newer: true
     };
     plugin.recordUpdateInfo(info);
@@ -679,7 +679,7 @@ test('ignoring an update hides the banner state and closes the notice', () => {
     assert.equal(plugin.getUpdateState().available, true);
 
     assert.equal(plugin.ignoreUpdateVersion(), true);
-    assert.equal(prefs.data['zotero-wps.updateIgnoredVersion'], '0.3.2');
+    assert.equal(prefs.data['zotero-wps.updateIgnoredVersion'], '0.3.3');
     assert.equal(plugin.getUpdateState().available, false);
     assert.equal(plugin.getUpdateState().ignored, true);
     assert.equal(doc.getElementById('zotero-wps-update-notification'), null);

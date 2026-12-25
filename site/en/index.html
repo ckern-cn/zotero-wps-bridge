@@ -27,9 +27,9 @@
 <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icon-128.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="../styles.css?v=0.3.1-a6187fc8-a8c2f295-0cbf091c">
-<script src="../config.js?v=0.3.1-a6187fc8-a8c2f295-0cbf091c"></script>
-<script src="../app.js?v=0.3.1-a6187fc8-a8c2f295-0cbf091c" defer></script>
+<link rel="stylesheet" href="../styles.css?v=0.3.2-a6187fc8-91d742de-0cbf091c">
+<script src="../config.js?v=0.3.2-a6187fc8-91d742de-0cbf091c"></script>
+<script src="../app.js?v=0.3.2-a6187fc8-91d742de-0cbf091c" defer></script>
 <script>
     document.documentElement.classList.add('js');
     window.setTimeout(function () {
@@ -83,7 +83,7 @@
 <div class="compat-banner" role="note" aria-label="Zotero 11 compatibility notice">
   <div class="shell compat-banner-inner">
     <span class="compat-badge">Zotero 11 ready</span>
-    <p>Version <strong data-version>v0.3.1</strong> supports <strong>Zotero 7.0–11.9.9</strong> and has passed 20 isolated runtime checks on Zotero 11.0 — upgrade Zotero and keep writing.</p>
+    <p>Version <strong data-version>v0.3.2</strong> supports <strong>Zotero 7.0–11.9.9</strong> and has passed 54 isolated runtime checks on Zotero 11.0. Automatic update checks now show a non-intrusive notice with manual download links — no silent installs.</p>
     <a class="compat-link" href="#compatibility">Compatibility details<span aria-hidden="true"> →</span></a>
   </div>
 </div>
@@ -101,7 +101,7 @@
           No Python, proxy, or extra account required—your documents stay on your machine.
         </p>
         <div class="hero-actions">
-          <a class="button button-primary" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.1.xpi">
+          <a class="button button-primary" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.2.xpi">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
             Download Zotero plugin
           </a>
@@ -260,7 +260,7 @@
           <span class="step-number">01</span>
           <h3>Install the Zotero plugin</h3>
           <p>Download the XPI, install it from <strong>Tools → Plugins</strong> in Zotero, then restart Zotero.</p>
-          <a class="text-link" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.1.xpi">Download the latest XPI <span aria-hidden="true">→</span></a>
+          <a class="text-link" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.2.xpi">Download the latest XPI <span aria-hidden="true">→</span></a>
         </article>
         <article class="step-card" data-reveal data-reveal-delay="60">
           <span class="step-number">02</span>
@@ -286,7 +286,7 @@
       <div class="section-head" data-reveal>
         <p class="eyebrow eyebrow-dark">Compatibility</p>
         <h2>Compatible with Zotero 11 (7.0–11.9.9)</h2>
-        <p>Version 0.3.1 has passed 20 isolated runtime checks on Zotero 11.0 (HTTP endpoints, CORS, Host validation, tokens, and shutdown cleanup). Linux is verified end to end; Windows and macOS are in beta.</p>
+        <p>Version 0.3.2 has passed 54 isolated runtime checks on Zotero 11.0 (HTTP endpoints, CORS, Host validation, tokens, and shutdown cleanup). Linux is verified end to end; Windows and macOS are in beta.</p>
       </div>
       <div class="compat-wrap" data-reveal>
         <table class="compat-table">
@@ -357,6 +357,12 @@
           </div>
         </details>
         <details>
+          <summary>How do I know when an update is available?</summary>
+          <div class="faq-body">
+            <p>About five seconds after Zotero starts, the plugin checks only the official <code>https://zw.ckern.cn/updates.json</code>. When a newer version exists, it shows a non-modal notice at the bottom right and a banner at the top of Zotero Settings → WPS. Notices only link to the official manual download page and never install silently; you can ignore that version or disable automatic checks in Settings. Offline or failed checks stay silent and retry after about six hours or on the next launch. Manual check results appear inline in Settings.</p>
+          </div>
+        </details>
+        <details>
           <summary>Are my documents uploaded anywhere?</summary>
           <div class="faq-body">
             <p>No. The WPS add-in talks to Zotero over <code>127.0.0.1</code> only. There is no account system, cloud sync, or telemetry; citations and documents are processed locally.</p>
@@ -371,7 +377,7 @@
         <details>
           <summary>Which Zotero and WPS versions are supported?</summary>
           <div class="faq-body">
-            <p>Zotero 7.0–11.9.9 and WPS Writer 12.x. Version 0.3.1 is compatible with Zotero 11: Linux passed 20 isolated runtime checks with WPS 12.1.2 and Zotero 11.0, with an earlier end-to-end run on Zotero 10.0.11; Windows and macOS remain beta. This release also hardens shutdown cleanup, installer rollback, and network error reporting.</p>
+            <p>Zotero 7.0–11.9.9 and WPS Writer 12.x. Version 0.3.2 is compatible with Zotero 11: Linux passed 54 isolated runtime checks with WPS 12.1.2 and Zotero 11.0, with an earlier end-to-end run on Zotero 10.0.11; Windows and macOS remain beta. Version 0.3.2 adds automatic startup update checks, a non-modal bottom-right notice, and a Settings banner: official manifest only, ignore-version control, dark mode and accessibility support, no silent installation.</p>
           </div>
         </details>
         <details>
@@ -508,11 +514,11 @@ The 0.2.12 WPS runtime reliability work references the public engineering practi
         </div>
       </div>
       <div class="download-actions">
-        <a class="button button-primary button-large" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.1.xpi">
+        <a class="button button-primary button-large" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.2.xpi">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
           Download Zotero plugin (.xpi)
         </a>
-        <a class="button button-outline button-large" data-download="zip" href="/downloads/zotero-wps-bridge-addon-0.3.1.zip">
+        <a class="button button-outline button-large" data-download="zip" href="/downloads/zotero-wps-bridge-addon-0.3.2.zip">
           Standalone WPS add-in (.zip)
         </a>
         <div class="download-small">

@@ -6,7 +6,7 @@ set -euo pipefail
 # Optional:
 #   DEPLOY_HOST=8.160.184.108
 #   DEPLOY_USER=root
-#   DEPLOY_PORT=22
+#   DEPLOY_PORT=9928
 #   DEPLOY_PATH=/webapps/zw.ckern.cn
 #   DEPLOY_RELOAD="sudo nginx -t && sudo systemctl reload nginx"
 #
@@ -16,7 +16,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEPLOY_HOST="${DEPLOY_HOST:-8.160.184.108}"
 DEPLOY_USER="${DEPLOY_USER:-root}"
-DEPLOY_PORT="${DEPLOY_PORT:-22}"
+DEPLOY_PORT="${DEPLOY_PORT:-9928}"
 DEPLOY_PATH="${DEPLOY_PATH:-/webapps/zw.ckern.cn}"
 DEPLOY_RELOAD="${DEPLOY_RELOAD:-nginx -t && systemctl reload nginx}"
 

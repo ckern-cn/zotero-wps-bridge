@@ -110,7 +110,7 @@ npm test
 - 文档中的相对链接与当前版本号
 - 静态官网的域名、下载挂钩、资源引用和更新地址检查
 
-真实 Zotero 运行时回归（使用临时 profile/data 目录启动隔离实例，验证 HTTP 端点、CORS、Host 校验、令牌、心跳和关闭清理，需要本机安装 Zotero；已在 Zotero 11.0 上通过 20 项检查）：
+真实 Zotero 运行时回归（使用临时 profile/data 目录启动隔离实例，验证 HTTP 端点、CORS、Host 校验、令牌、心跳和关闭清理，需要本机安装 Zotero；已在 Zotero 11.0 上通过 54 项检查）：
 
 ```bash
 npm run test:runtime

@@ -275,7 +275,7 @@ test('Zotero 11 compatibility article has structured data, versioned links, and 
         'compatibility article should link to the versioned XPI');
     assert.match(html, /7\.0–11\.9\.9/);
     assert.match(html, /strict_max_version/);
-    assert.match(html, /20 项/);
+    assert.match(html, /54 项/);
     assert.match(html, /Windows \/ macOS 目前为 Beta/);
     assert.match(html, /https:\/\/zw\.ckern\.cn\/updates\.json/);
     assert.doesNotMatch(html, /href="\/downloads\/zotero-wps-bridge-latest\.xpi"/);
