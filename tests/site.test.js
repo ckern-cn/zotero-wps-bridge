@@ -61,6 +61,8 @@ test('both landing pages contain the key sections and download hooks', () => {
                 page.file + ' missing download hook ' + key);
         }
         assert.match(html, /data-version/);
+        assert.match(html, /data-ats-download="total"/);
+        assert.match(html, /https:\/\/ats\.ckern\.cn\/dl\/298511030001733/);
         assert.match(html, /data-link="repo"/);
         assert.match(html, /data-link="github"/);
     }
@@ -89,8 +91,11 @@ test('all local page assets exist on both landing pages', () => {
     assert.deepEqual(missing, []);
 });
 
-test('pages only load first-party assets and the self-hosted analytics script', () => {
-    const analytics = 'https://ats.ckern.cn/rv.js/298511030001733';
+test('pages only load first-party assets and the self-hosted analytics scripts', () => {
+    const analytics = [
+        'https://ats.ckern.cn/dl/298511030001733',
+        'https://ats.ckern.cn/rv.js/298511030001733'
+    ];
     for (const page of PAGES) {
         const html = read(page.file);
         assert.doesNotMatch(html,
@@ -99,8 +104,8 @@ test('pages only load first-party assets and the self-hosted analytics script', 
             html.matchAll(/<(?:script|link|img|source)[^>]+(?:src|href)="(https?:\/\/[^"]+)"/gi),
             (match) => match[1])
             .filter((url) => !url.startsWith(DOMAIN));
-        assert.deepEqual(remote, [analytics],
-            page.file + ' should only load the self-hosted analytics script');
+        assert.deepEqual(remote, analytics,
+            page.file + ' should only load the self-hosted analytics scripts');
     }
     assert.doesNotMatch(read('styles.css'), /url\(\s*['"]?http:\/\//i);
 });
