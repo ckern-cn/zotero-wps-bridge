@@ -13,7 +13,7 @@
 
     function version() {
         const cfg = U.getConfig();
-        return cfg.addonVersion || '0.3.2';
+        return cfg.addonVersion || '0.3.3';
     }
 
     function docId() {
@@ -164,6 +164,7 @@
         }
         const key = activeDialogKey;
         const storage = activeDialogStorage;
+        const resultKey = key + '-result';
         const started = Date.now();
         const timer = setInterval(function () {
             let closed = false;
@@ -175,9 +176,32 @@
             }
             if (closed || Date.now() - started > 5 * 60 * 1000) {
                 clearInterval(timer);
+                let selected = null;
+                try {
+                    const raw = storage.getItem(resultKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed.value === 'string') {
+                            selected = parsed.value;
+                        }
+                    }
+                    if (typeof storage.removeItem === 'function') {
+                        storage.removeItem(resultKey);
+                    }
+                }
+                catch (e) {}
                 dialogActive = false;
                 activeDialogKey = null;
                 activeDialogStorage = null;
+                const callback = item.options && item.options.onResult;
+                if (selected && typeof callback === 'function') {
+                    try {
+                        callback(selected);
+                    }
+                    catch (e) {
+                        U.debug('dialog result failed', e);
+                    }
+                }
                 setTimeout(pumpDialogQueue, 500);
             }
         }, 250);
@@ -197,6 +221,12 @@
         }
         if (options && options.contact) {
             data.contact = options.contact;
+        }
+        if (options && options.layout) {
+            data.layout = options.layout;
+            if (options.layout.cancelLabel) {
+                data.closeLabel = options.layout.cancelLabel;
+            }
         }
         try {
             const wpsObject = typeof wps !== 'undefined' ? wps : null;
@@ -222,7 +252,8 @@
                 }
                 const scale = Number(window.devicePixelRatio) || 1;
                 const extraHeight = (options && options.donate ? 240 : 0)
-                    + (options && options.contact ? 120 : 0);
+                    + (options && options.contact ? 120 : 0)
+                    + (options && options.layout ? 200 : 0);
                 const shown = app.ShowDialog(
                     page.href,
                     heading,
@@ -289,16 +320,48 @@
         }
     }
 
-    function switchLayout() {
-        const order = ['current', 'endnote', 'zotero'];
-        const current = U.getConfig().ribbonLayout || 'current';
-        const index = Math.max(0, order.indexOf(current));
-        const next = order[(index + 1) % order.length];
-        const labels = {
+    function hasCustomDialogSupport() {
+        try {
+            const wpsObject = typeof wps !== 'undefined' ? wps : null;
+            const application = window.Application;
+            const app = wpsObject && typeof wpsObject.ShowDialog === 'function'
+                ? wpsObject
+                : application;
+            const storage = (wpsObject && wpsObject.PluginStorage)
+                || (application && application.PluginStorage)
+                || (app && app.PluginStorage);
+            return !!(app && typeof app.ShowDialog === 'function' && storage);
+        }
+        catch (e) {
+            return false;
+        }
+    }
+
+    function layoutLabels() {
+        return {
             current: 'zotero.prefs.ribbonLayoutCurrent',
             endnote: 'zotero.prefs.ribbonLayoutEndnote',
             zotero: 'zotero.prefs.ribbonLayoutZotero'
         };
+    }
+
+    function applyLayout(next) {
+        const order = ['current', 'endnote', 'zotero'];
+        if (order.indexOf(next) < 0) {
+            return;
+        }
+        const current = U.getConfig().ribbonLayout || 'current';
+        const labels = layoutLabels();
+        if (next === current) {
+            showMessageDialog(
+                U.t('wps.dialog.layoutTitle'),
+                U.t('wps.alert.layoutUnchanged', {
+                    layout: U.t(labels[next])
+                }),
+                'info'
+            );
+            return;
+        }
         try {
             const response = window.ZoteroWPSClient.create('layout').setLayout(next);
             if (response.status === 200 && response.json && response.json.ok) {
@@ -320,6 +383,44 @@
         catch (e) {
             U.alertUser(U.t('wps.alert.cannotConnect'));
         }
+    }
+
+    function cycleLayout() {
+        const order = ['current', 'endnote', 'zotero'];
+        const current = U.getConfig().ribbonLayout || 'current';
+        const index = Math.max(0, order.indexOf(current));
+        applyLayout(order[(index + 1) % order.length]);
+    }
+
+    function switchLayout() {
+        if (!hasCustomDialogSupport()) {
+            cycleLayout();
+            return;
+        }
+        const order = ['current', 'endnote', 'zotero'];
+        const current = U.getConfig().ribbonLayout || 'current';
+        const labels = layoutLabels();
+        showMessageDialog(
+            U.t('wps.dialog.layoutTitle'),
+            U.t('wps.dialog.layoutPrompt'),
+            'info',
+            {
+                layout: {
+                    currentLabel: U.t('wps.dialog.layoutCurrent'),
+                    cancelLabel: U.t('wps.dialog.cancel'),
+                    options: order.map(function (value) {
+                        return {
+                            value: value,
+                            label: U.t(labels[value]),
+                            current: value === current
+                        };
+                    })
+                },
+                onResult: function (selected) {
+                    applyLayout(selected);
+                }
+            }
+        );
     }
 
     function confirmUnlink() {

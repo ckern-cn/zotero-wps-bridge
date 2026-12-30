@@ -1,12 +1,12 @@
 {
-  "version": "0.3.2",
-  "date": "2026-12-27",
-  "xpi": "/downloads/zotero-wps-bridge-0.3.2.xpi",
-  "zip": "/downloads/zotero-wps-bridge-addon-0.3.2.zip",
-  "xpiVersioned": "/downloads/zotero-wps-bridge-0.3.2.xpi",
-  "zipVersioned": "/downloads/zotero-wps-bridge-addon-0.3.2.zip",
+  "version": "0.3.3",
+  "date": "2026-12-30",
+  "xpi": "/downloads/zotero-wps-bridge-0.3.3.xpi",
+  "zip": "/downloads/zotero-wps-bridge-addon-0.3.3.zip",
+  "xpiVersioned": "/downloads/zotero-wps-bridge-0.3.3.xpi",
+  "zipVersioned": "/downloads/zotero-wps-bridge-addon-0.3.3.zip",
   "xpiLatest": "/downloads/zotero-wps-bridge-latest.xpi",
   "zipLatest": "/downloads/zotero-wps-bridge-addon-latest.zip",
-  "sha256": "sha256:7d12246caee8cd2daa7cc6ba10a9f2ecf40a40d02f28c25cfdc3e652ed457305",
+  "sha256": "sha256:a0c7137e25200efe741262efcb5808843dd38213d56b5112e6e3891435c2bf1d",
   "checksums": "/downloads/SHA256SUMS.txt"
 }

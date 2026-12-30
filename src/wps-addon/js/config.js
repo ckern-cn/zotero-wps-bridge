@@ -7,5 +7,5 @@ window.ZOTERO_WPS_CONFIG = {
     token: '',
     locale: 'auto',
     ribbonLayout: 'current',
-    addonVersion: '0.3.2'
+    addonVersion: '0.3.3'
 };

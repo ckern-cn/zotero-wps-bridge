@@ -87,6 +87,53 @@
         background: #1557b0;
     }
 
+    .zwps-layout {
+        margin-top: 20px;
+    }
+
+    .zwps-layout-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .zwps-dialog .zwps-layout-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+        padding: 12px 14px;
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+        background: #f6f8fa;
+        color: #1f2937;
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .zwps-dialog .zwps-layout-option:hover:not(:disabled) {
+        border-color: #1f6feb;
+        background: #eaeef2;
+    }
+
+    .zwps-dialog .zwps-layout-option.selected,
+    .zwps-dialog .zwps-layout-option:disabled {
+        border-color: #1fa99b;
+        background: #e6f7f5;
+        color: #1f2937;
+        cursor: default;
+        opacity: 0.85;
+    }
+
+    .zwps-layout-badge {
+        flex: none;
+        color: #0f766e;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
     .zwps-contact {
         margin-top: 24px;
         padding-top: 20px;
@@ -211,6 +258,28 @@
             background: #2563eb;
         }
 
+        .zwps-dialog .zwps-layout-option {
+            border-color: #4a4a51;
+            background: #33333a;
+            color: #e5e7eb;
+        }
+
+        .zwps-dialog .zwps-layout-option:hover:not(:disabled) {
+            border-color: #60a5fa;
+            background: #3d3d45;
+        }
+
+        .zwps-dialog .zwps-layout-option.selected,
+        .zwps-dialog .zwps-layout-option:disabled {
+            border-color: #2dd4bf;
+            background: #21403c;
+            color: #e5e7eb;
+        }
+
+        .zwps-layout-badge {
+            color: #7ce3d6;
+        }
+
         .zwps-contact {
             border-top-color: #4a4a51;
         }
@@ -251,6 +320,9 @@
     <main class="zwps-dialog" id="dialog">
         <h1 id="title">Zotero WPS Bridge</h1>
         <pre id="body"></pre>
+        <section class="zwps-layout" id="layout" hidden>
+            <div class="zwps-layout-options" id="layout-options" role="group"></div>
+        </section>
         <section class="zwps-contact" id="contact" hidden>
             <h2 id="contact-title"></h2>
             <p id="contact-copy"></p>
@@ -338,6 +410,71 @@
     document.getElementById('close').textContent = data.closeLabel || 'Close';
     document.title = data.title || 'Zotero WPS Bridge';
 
+    function close() {
+        try {
+            var store = storage();
+            if (store && key && typeof store.removeItem === 'function') {
+                store.removeItem(key);
+            }
+        }
+        catch (e) {}
+        try {
+            window.close();
+        }
+        catch (e) {}
+    }
+
+    function chooseLayout(value) {
+        try {
+            var store = storage();
+            if (store && key && typeof store.setItem === 'function') {
+                store.setItem(key + '-result', JSON.stringify({ value: value }));
+            }
+        }
+        catch (e) {}
+        close();
+    }
+
+    var layoutFirst = null;
+    if (data.layout && Array.isArray(data.layout.options)) {
+        var layoutSection = document.getElementById('layout');
+        var layoutOptions = document.getElementById('layout-options');
+        data.layout.options.forEach(function (option) {
+            if (!option || typeof option.value !== 'string') {
+                return;
+            }
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'zwps-layout-option';
+            button.setAttribute('data-layout', option.value);
+            var label = document.createElement('span');
+            label.textContent = option.label || option.value;
+            button.appendChild(label);
+            if (option.current) {
+                button.className += ' selected';
+                button.disabled = true;
+                button.setAttribute('aria-current', 'true');
+                var badge = document.createElement('span');
+                badge.className = 'zwps-layout-badge';
+                badge.textContent = data.layout.currentLabel || 'Current';
+                button.appendChild(badge);
+            }
+            else {
+                button.addEventListener('click', function () {
+                    chooseLayout(option.value);
+                });
+                if (!layoutFirst) {
+                    layoutFirst = button;
+                }
+            }
+            layoutOptions.appendChild(button);
+        });
+        layoutSection.hidden = false;
+        if (layoutFirst) {
+            try { layoutFirst.focus(); } catch (e) {}
+        }
+    }
+
     if (data.contact) {
         var contact = data.contact;
         document.getElementById('contact-title').textContent = contact.title || '';
@@ -364,23 +501,12 @@
         document.getElementById('donate').hidden = false;
     }
 
-    function close() {
-        try {
-            var store = storage();
-            if (store && key && typeof store.removeItem === 'function') {
-                store.removeItem(key);
-            }
-        }
-        catch (e) {}
-        try {
-            window.close();
-        }
-        catch (e) {}
-    }
-
     document.getElementById('close').addEventListener('click', close);
     window.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' || event.key === 'Enter') {
+        if (event.key === 'Escape') {
+            close();
+        }
+        else if (event.key === 'Enter' && !data.layout) {
             close();
         }
     });

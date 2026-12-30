@@ -27,9 +27,9 @@
 <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icon-128.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=0.3.2-a6187fc8-91d742de-0cbf091c">
-<script src="config.js?v=0.3.2-a6187fc8-91d742de-0cbf091c"></script>
-<script src="app.js?v=0.3.2-a6187fc8-91d742de-0cbf091c" defer></script>
+<link rel="stylesheet" href="styles.css?v=0.3.3-a6187fc8-01c7856a-0cbf091c">
+<script src="config.js?v=0.3.3-a6187fc8-01c7856a-0cbf091c"></script>
+<script src="app.js?v=0.3.3-a6187fc8-01c7856a-0cbf091c" defer></script>
 <script>
     document.documentElement.classList.add('js');
     // Safety net: never leave content hidden if the observer or app.js fails.
@@ -84,7 +84,7 @@
 <div class="compat-banner" role="note" aria-label="Zotero 11 兼容提示">
   <div class="shell compat-banner-inner">
     <span class="compat-badge">已兼容 Zotero 11</span>
-    <p>当前版本 <strong data-version>v0.3.2</strong> 支持 <strong>Zotero 7.0–11.9.9</strong>，已在 Zotero 11.0 通过 54 项隔离运行时回归；新增启动后自动检查更新与手动确认下载提示。</p>
+    <p>当前版本 <strong data-version>v0.3.3</strong> 支持 <strong>Zotero 7.0–11.9.9</strong>，已在 Zotero 11.0 通过 54 项隔离运行时回归；新增启动后自动检查更新与手动确认下载提示，并优化“切换布局”为自定义选择对话框。</p>
     <a class="compat-link" href="#compatibility">查看兼容性说明<span aria-hidden="true"> →</span></a>
   </div>
 </div>
@@ -102,7 +102,7 @@
           不需要 Python、代理或额外账号，文档数据只在本机流转。
         </p>
         <div class="hero-actions">
-          <a class="button button-primary" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.2.xpi">
+          <a class="button button-primary" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.3.xpi">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
             下载 Zotero 插件
           </a>
@@ -261,7 +261,7 @@
           <span class="step-number">01</span>
           <h3>安装 Zotero 插件</h3>
           <p>下载 XPI，在 Zotero 的 <strong>工具 → 插件</strong> 中从文件安装，然后重启 Zotero。</p>
-          <a class="text-link" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.2.xpi">下载最新 XPI <span aria-hidden="true">→</span></a>
+          <a class="text-link" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.3.xpi">下载最新 XPI <span aria-hidden="true">→</span></a>
         </article>
         <article class="step-card" data-reveal data-reveal-delay="60">
           <span class="step-number">02</span>
@@ -287,7 +287,7 @@
       <div class="section-head" data-reveal>
         <p class="eyebrow eyebrow-dark">兼容性</p>
         <h2>已兼容 Zotero 11（7.0–11.9.9）</h2>
-        <p>当前 0.3.2 版已通过 Zotero 11.0 隔离运行时回归（HTTP 端点、CORS、Host 校验、令牌校验与关闭清理）；Linux 已完成实机验证，Windows 和 macOS 欢迎测试反馈。</p>
+        <p>当前 0.3.3 版已通过 Zotero 11.0 隔离运行时回归（HTTP 端点、CORS、Host 校验、令牌校验与关闭清理）；Linux 已完成实机验证，Windows 和 macOS 欢迎测试反馈。</p>
       </div>
       <div class="compat-wrap" data-reveal>
         <table class="compat-table">
@@ -378,7 +378,7 @@
         <details>
           <summary>支持哪些 Zotero / WPS 版本？</summary>
           <div class="faq-body">
-            <p>Zotero 7.0–11.9.9，WPS 文字 12.x。0.3.2 已兼容 Zotero 11：Linux 使用 WPS 12.1.2 + Zotero 11.0 完成 54 项隔离运行时回归，此前也在 Zotero 10.0.11 上做过端到端验证；Windows 和 macOS 仍处于 Beta 测试阶段。0.3.2 新增启动后自动检查更新、右下角非模态提示与设置页提示条：只检查官方更新清单，支持忽略版本、深色模式与无障碍，不会静默安装。</p>
+            <p>Zotero 7.0–11.9.9，WPS 文字 12.x。0.3.3 已兼容 Zotero 11：Linux 使用 WPS 12.1.2 + Zotero 11.0 完成 54 项隔离运行时回归，此前也在 Zotero 10.0.11 上做过端到端验证；Windows 和 macOS 仍处于 Beta 测试阶段。0.3.3 新增启动后自动检查更新、右下角非模态提示与设置页提示条：只检查官方更新清单，支持忽略版本、深色模式与无障碍，不会静默安装；同时将“切换布局”优化为兼容性优先的自定义选择对话框，并保留不可用时的循环切换回退。</p>
           </div>
         </details>
         <details>
@@ -515,11 +515,11 @@
         </div>
       </div>
       <div class="download-actions">
-        <a class="button button-primary button-large" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.2.xpi">
+        <a class="button button-primary button-large" data-download="xpi" href="/downloads/zotero-wps-bridge-0.3.3.xpi">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
           下载 Zotero 插件（.xpi）
         </a>
-        <a class="button button-outline button-large" data-download="zip" href="/downloads/zotero-wps-bridge-addon-0.3.2.zip">
+        <a class="button button-outline button-large" data-download="zip" href="/downloads/zotero-wps-bridge-addon-0.3.3.zip">
           WPS 独立加载项（.zip）
         </a>
         <div class="download-small">
